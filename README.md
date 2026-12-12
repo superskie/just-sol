@@ -1,0 +1,84 @@
+# Just SOL?
+
+**Paste a Solana wallet. See how much of its swings is just SOL, what a SOL hedge would have removed in weeks it never saw, and the one move that takes that part out.**
+
+Most Solana memecoins have no perp, so holders who want less risk have one tool: sell. But a big part of a memecoin's moves is SOL itself. Just SOL? measures that part for a whole wallet from CoinGecko onchain data, grades how well a SOL hedge would work (out of sample, calibrated on random wallets), and, if the wallet holds SOL, builds the hedge as a plain SOL to USDC swap you sign in your own wallet. It also says plainly when a hedge will not help.
+
+Live app: `<add the Cloudflare Pages URL>` · Proof page: `/proof` · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
+
+| Landing | Result |
+|---|---|
+| ![Landing](docs/1-landing.png) | ![Result](docs/2-result.png) |
+| **The move (Solana Action)** | **Proof: calibration** |
+| ![The move](docs/3-move.png) | ![Proof](docs/4-proof.png) |
+
+## What you get for a wallet
+
+- **Just SOL share**: the share of the wallet's 4-hour swings that SOL explains over the last 90 days.
+- **Real bets**: 14 coins that all follow SOL count as about one bet.
+- **Hedge grade** (Mostly / Partly / Barely / Hardly SOL): walk-forward test, hedge fitted on 30 days and measured on the next 7 days it never saw, rolled weekly. The grade uses the weaker quarter of those weeks, and the page shows what wallets with the same grade got over the next 30 days in the calibration study.
+- **Where the SOL sits**: SOL held directly versus SOL exposure hidden inside the coins (value times beta).
+- **The move**: the hedge size. If the wallet holds SOL, a SOL to USDC swap through Jupiter, offered as a Solana Action (Blink) that your wallet signs. The rest would need a SOL perp short, which the app sizes but never places.
+- **Worst and best week** in dollars, unhedged versus hedged (hedge sized on the 30 days before that week), so the upside you give up is on the page too.
+- **Coin by coin**: value, R² and beta to SOL, share of the wallet's risk, and a flag on coins a SOL hedge does nothing for.
+- **Sources**: every CoinGecko call behind the numbers (key removed).
+
+## Run it locally
+
+Needs Node 20 or newer, no dependencies.
+
+```bash
+git clone <this repo> && cd just-sol
+cp .env.example .env          # then put your CoinGecko key in .env
+npm start                     # http://127.0.0.1:8788
+npm test                      # unit tests for the statistics and the analysis
+```
+
+The example wallets on the landing page are precomputed snapshots (`public/data/examples/`), so they load without a key; "Re-run it live" and any pasted wallet call the API. To refresh the data files:
+
+```bash
+npm run study      # census + calibration -> public/data/census.json, public/data/proof.json (about 2 minutes)
+npm run examples   # example wallet snapshots -> public/data/examples*.json
+```
+
+### Deploy (Cloudflare Pages, free plan)
+
+```bash
+npx wrangler pages project create just-sol --production-branch main
+npx wrangler pages secret put COINGECKO_API_KEY --project-name just-sol
+npm run deploy
+```
+
+`public/` is the static site; `functions/` holds the API (`/api/analyze`), the Solana Action (`/api/actions/hedge`) and `/actions.json`. The local server (`server.mjs`) runs the same handlers from `lib/handlers.mjs`.
+
+## How the CoinGecko API is used
+
+All market data comes from the CoinGecko onchain API (`pro-api.coingecko.com/api/v3/onchain`, Analyst plan):
+
+| Endpoint | Used for |
+|---|---|
+| `/networks/solana/tokens/multi/{addresses}` | Symbol, name, logo and USD price of every token in the wallet (30 per call) |
+| `/networks/solana/tokens/{address}/pools` | The deepest pool of each coin (liquidity gate: at least $20k) |
+| `/networks/solana/pools/{pool}/ohlcv/hour?aggregate=4&token={address}` | 90 days of 4-hour candles per coin and for SOL: every beta, R², grade, replay and effective-bets number |
+| `/networks/solana/tokens/{address}/top_holders` | Finding the public example wallets |
+| `/coins/markets?category=solana-meme-coins`, `/coins/{id}` | The census and calibration universe (Solana memecoins and their mints) |
+
+The key stays on the server (Pages Function secret). Each result lists the request URLs behind it.
+
+## How Solana is used
+
+- **Wallet reads**: native SOL, SPL and Token-2022 balances through Solana RPC (`getBalance`, `getTokenAccountsByOwner`). Staked SOL tokens count as SOL.
+- **Solana Action (Blink)**: `GET /api/actions/hedge?usd=N` describes the action, `POST` returns an unsigned Jupiter swap transaction (SOL to USDC) for the visitor's account; `/actions.json` makes it discoverable, and the page opens it through dial.to. Nothing is signed or sent by the server. Verified by simulating the returned transaction on mainnet (`simulateTransaction`, no error).
+- **Onchain market data**: all prices come from Solana DEX pools (through CoinGecko), which is what makes coins with no CEX listing or perp measurable.
+
+## Method and limits
+
+The [Proof page](public/proof.html) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 21%), and under 1% of wallets got worse. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
+
+Other data: SOL perp funding and the perp list from the Hyperliquid info API; swap quotes and transactions from the Jupiter API.
+
+Data provided by [CoinGecko](https://www.coingecko.com/en/api).
+
+## License
+
+MIT

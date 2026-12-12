@@ -1,0 +1,16 @@
+{
+  "name": "just-sol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paste a Solana wallet: how much of its swings is just SOL, and what a SOL hedge would really remove. CoinGecko onchain data.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "study": "node scripts/study.mjs",
+    "examples": "node scripts/build_examples.mjs",
+    "deploy": "npx wrangler pages deploy public --project-name just-sol"
+  }
+}

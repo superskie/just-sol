@@ -1,0 +1,198 @@
+// Just SOL? front end. Renders /api/analyze results (or a precomputed example) without any framework.
+const $ = (s) => document.querySelector(s);
+const pct = (x, d = 0) => (x == null || !isFinite(x) ? 'n/a' : (x * 100).toFixed(d) + '%');
+const usd = (x) => {
+  if (x == null || !isFinite(x)) return 'n/a';
+  const a = Math.abs(x), s = x < 0 ? '-' : '';
+  if (a >= 1e6) return s + '$' + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M';
+  if (a >= 1e4) return s + '$' + Math.round(a / 1e3) + 'k';
+  return s + '$' + Math.round(a).toLocaleString('en-US');
+};
+const short = (a) => a.slice(0, 4) + '...' + a.slice(-4);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+let EXAMPLES = [], PROOF = null;
+
+async function boot() {
+  [EXAMPLES, PROOF] = await Promise.all([
+    fetch('/data/examples.json').then((r) => r.json()).catch(() => []),
+    fetch('/data/proof.json').then((r) => r.json()).catch(() => null),
+  ]);
+  $('#examples').innerHTML = EXAMPLES.map((e) => `<button class="chip" data-w="${e.wallet}">${esc(e.title)}</button>`).join('');
+  $('#examples').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-w]');
+    if (b) go(b.dataset.w);
+  });
+  $('#form').addEventListener('submit', (ev) => { ev.preventDefault(); go($('#wallet').value.trim()); });
+  const w = new URLSearchParams(location.search).get('w');
+  if (w) go(w, { push: false });
+}
+
+async function go(wallet, { push = true, live = false } = {}) {
+  if (!wallet) return;
+  $('#wallet').value = wallet;
+  if (push) history.pushState(null, '', '?w=' + wallet);
+  const ex = EXAMPLES.find((e) => e.wallet === wallet);
+  const status = $('#status');
+  $('#result').hidden = true;
+  if (ex && !live) {
+    const r = await fetch(`/data/examples/${wallet}.json`).then((x) => x.json()).catch(() => null);
+    if (r) { render(r, ex); return; }
+  }
+  status.hidden = false;
+  status.className = 'status';
+  status.innerHTML = `<div class="spinner"></div><div>Reading the wallet, then about 20 CoinGecko calls: token prices, the deepest pool of each coin and 90 days of 4-hour candles. Usually 5 to 15 seconds.</div>`;
+  try {
+    const res = await fetch('/api/analyze?wallet=' + encodeURIComponent(wallet));
+    const r = await res.json();
+    if (!res.ok || r.error) throw new Error(r.error || 'Request failed');
+    render(r, ex);
+  } catch (e) {
+    status.className = 'status error';
+    status.textContent = e.message;
+  }
+}
+
+function bandStats(key) { return PROOF?.bands?.find((b) => b.key === key); }
+
+function render(r, ex) {
+  $('#status').hidden = true;
+  const el = $('#result');
+  el.hidden = false;
+  if (r.empty) {
+    el.innerHTML = `<div class="card"><h2>Nothing to measure here</h2><p>This wallet holds no SOL and no coin we could grade (needs a CoinGecko price, a pool with at least $20k liquidity and 60 days of candles). Stablecoins: ${usd(r.stableUsd)}.</p>${ungradedHtml(r)}</div>`;
+    return;
+  }
+  const g = r.grade, bs = bandStats(g.band.key);
+  const hidden = r.exposure.hiddenSol, direct = r.solDirectUsd >= 1 ? r.solDirectUsd : 0;
+  const coins = r.holdings.filter((h) => !h.isSol);
+  const weak = coins.filter((h) => h.r2 < 0.1);
+  const shareText = `${pct(r.justSol)} of this Solana wallet's swings are just SOL. ${r.positions} positions, ${r.effectiveBets.toFixed(1)} real bets. Checked with Just SOL?`;
+  const exNote = ex ? `<p class="exnote">${esc(ex.note)} Snapshot from ${day(r.asOf)}. <button class="link" id="live">Re-run it live</button></p>` : `<p class="exnote">Live result, ${new Date(r.asOf).toUTCString().slice(5, 22)} UTC.</p>`;
+
+  el.innerHTML = `
+  <div class="wallethead"><span class="mono">${short(r.wallet)}</span> <a href="https://solscan.io/account/${r.wallet}" target="_blank" rel="noopener">Solscan</a></div>
+  ${exNote}
+  <div class="headline card">
+    <div class="big">${pct(r.justSol)}</div>
+    <div><h2>of this wallet's swings are just SOL.</h2>
+    <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}), ${usd(r.total)} graded.</p></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card grade grade-${g.band.key}">
+      <div class="label">Hedge grade</div>
+      <div class="band">${esc(g.band.label)}</div>
+      <p>In ${r.folds.length} test weeks the hedge never saw (sized on the 30 days before each), a SOL short removed <b>${pct(g.min)} to ${pct(g.max)}</b> of this wallet's swings. In the weaker quarter of weeks: <b>${pct(g.score)}</b>.</p>
+      ${bs ? `<p class="muted">On the Proof page, ${bs.wallets} random wallets graded "${esc(bs.label)}" saw a median <b>${pct(bs.medianRealized)}</b> removed over the next 30 days (1 in 4 got under ${pct(bs.p25Realized)}).</p>` : ''}
+      ${g.betaCv > 0.4 ? `<p class="warn">The SOL link of this wallet changed a lot from week to week (beta varied ${pct(g.betaCv)}), so treat the size below as rough.</p>` : ''}
+      ${foldChart(r.folds)}
+    </div>
+    <div class="card">
+      <div class="label">Where the SOL sits</div>
+      <div class="stack">${stackBar(r.justSol, direct, Math.max(0, hidden))}</div>
+      <p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its beta to SOL).</p>
+      <p class="muted">The bar splits the wallet's swings: ${pct(r.justSol)} follow SOL, ${pct(1 - r.justSol)} come from the coins themselves (their own news, rugs, rotations), which no SOL hedge touches.</p>
+    </div>
+  </div>
+
+  <div class="card move">
+    <div class="label">The move</div>
+    ${moveTitle(r)}
+    ${moveHtml(r)}
+    <p class="muted">What it cannot do: protect you from a single coin dumping on its own news, a rug or a coin going to zero. That part is ${pct(1 - r.justSol)} of your swings, and the only fix for it is holding less of that coin.</p>
+  </div>
+
+  ${r.worst ? `<div class="grid2">
+    <div class="card">
+      <div class="label">Worst week in the window</div>
+      <h3>${day(r.worst.from)} to ${day(r.worst.to)}</h3>
+      <div class="replay"><div><span>Unhedged</span><b class="neg">${usd(r.worst.raw * r.total)}</b><small>${pct(r.worst.raw, 1)}</small></div><div><span>With the SOL hedge</span><b class="${r.worst.hedged < 0 ? 'neg' : 'pos'}">${usd(r.worst.hedged * r.total)}</b><small>${pct(r.worst.hedged, 1)}</small></div></div>
+      <p class="muted">SOL moved ${pct(r.worst.solMove, 1)} that week. Hedge sized with the beta from the 30 days before (${r.worst.beta.toFixed(2)}), on today's holdings.</p>
+    </div>
+    <div class="card">
+      <div class="label">Best week, the upside you give up</div>
+      <h3>${day(r.best.from)} to ${day(r.best.to)}</h3>
+      <div class="replay"><div><span>Unhedged</span><b class="pos">${usd(r.best.raw * r.total)}</b><small>${pct(r.best.raw, 1)}</small></div><div><span>With the SOL hedge</span><b class="${r.best.hedged < 0 ? 'neg' : 'pos'}">${usd(r.best.hedged * r.total)}</b><small>${pct(r.best.hedged, 1)}</small></div></div>
+      <p class="muted">A hedge cuts both ways: SOL moved ${pct(r.best.solMove, 1)} that week.</p>
+    </div>
+  </div>` : ''}
+
+  <div class="card">
+    <div class="label">Coin by coin</div>
+    <table class="coins"><thead><tr><th>Coin</th><th>Value</th><th title="How much of the coin's 4h moves SOL explains (R squared)">Moves with SOL</th><th title="Move of the coin per 1% SOL move">Beta</th><th title="Share of the wallet's total swings that comes from this coin">Share of risk</th></tr></thead>
+    <tbody>${r.holdings.map((h) => `<tr><td>${h.image ? `<img src="${esc(h.image)}" alt="" width="20" height="20" loading="lazy">` : '<span class="dot"></span>'}<span>${esc(h.symbol)}</span>${h.r2 < 0.1 && !h.isSol ? '<em class="tag">SOL hedge does not help</em>' : ''}</td><td>${usd(h.value)}</td><td>${meter(h.r2)}</td><td>${h.beta.toFixed(2)}</td><td>${pct(h.riskShare)}</td></tr>`).join('')}</tbody></table>
+    ${weak.length ? `<p class="muted">${weak.map((h) => esc(h.symbol)).join(', ')} barely move${weak.length === 1 ? 's' : ''} with SOL: a SOL short does nothing for ${weak.length === 1 ? 'it' : 'them'}. Only a smaller position lowers that risk.</p>` : ''}
+    ${ungradedHtml(r)}
+  </div>
+
+  <div class="card share">
+    <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(location.origin + '/?w=' + r.wallet)}">Share on X</a>
+    <button class="btn ghost" id="copy">Copy link</button>
+  </div>
+
+  <details class="card sources"><summary>Every number comes from these calls (${r.sources.length})</summary>
+    <ul>${r.sources.map((s) => `<li><b>${esc(s.label)}</b> <code>${esc(s.url)}</code></li>`).join('')}</ul>
+    <p class="muted">Data by CoinGecko (onchain API, Analyst plan). The key stays on the server; these are the request URLs without it.</p>
+  </details>`;
+
+  $('#live')?.addEventListener('click', () => go(r.wallet, { push: false, live: true }));
+  $('#copy')?.addEventListener('click', async (ev) => { await navigator.clipboard.writeText(location.origin + '/?w=' + r.wallet); ev.target.textContent = 'Copied'; });
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function moveTitle(r) {
+  const k = r.grade.band.key, t = usd(r.hedge.targetUsd);
+  if (k === 'mostly' || k === 'partly') return `<h3>Take out ${t} of SOL exposure</h3>`;
+  if (k === 'barely') return `<h3>A SOL hedge helps little here</h3><p>Most of this wallet's risk is its coins' own. If you still want to cut the SOL part, the size is ${t}:</p>`;
+  return `<h3>A SOL hedge will not help this wallet</h3><p>Its coins barely follow SOL, so a short would mostly add risk of its own. The way to lower this wallet's risk is holding less of its biggest coin. For reference, the SOL-linked part is ${t}:</p>`;
+}
+
+function moveHtml(r) {
+  const h = r.hedge;
+  if (h.targetUsd < 1) return '<p>Nothing to hedge: this wallet has no measurable SOL exposure.</p>';
+  const parts = [];
+  if (h.swapUsd >= 1) {
+    const actionUrl = `${location.origin}/api/actions/hedge?usd=${Math.round(h.swapUsd)}`;
+    const blink = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl)}`;
+    parts.push(`<div class="step"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
+      <div class="actions"><a class="btn" href="${blink}" target="_blank" rel="noopener">Open the swap in your wallet</a><code class="mono small">${esc(actionUrl)}</code></div>
+      <p class="muted">A Solana Action (Blink): the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.</p></div>`);
+  }
+  if (h.perpUsd >= 1) {
+    const f = r.funding;
+    parts.push(`<div class="step"><b>${h.swapUsd >= 1 ? '2' : '1'}. The other ${usd(h.perpUsd)}${h.swapUsd >= 1 ? ' needs' : ' would need'} a SOL perp short</b>, because ${h.swapUsd >= 1 ? 'your SOL runs out' : 'this wallet holds no spare SOL'}. That happens off Solana (for example Hyperliquid) and we do not place it for you. It needs collateral and can be liquidated if SOL rallies while your coins lag.${f ? ` SOL funding over the last 30 days: ${f.sum30d >= 0 ? 'shorts received' : 'shorts paid'} ${pct(Math.abs(f.sum30d), 2)} of the position.` : ''}</div>`);
+  }
+  return parts.join('');
+}
+
+function foldChart(folds) {
+  if (!folds?.length) return '';
+  const w = 280, h = 70, bw = w / folds.length;
+  const y0 = h - 14, scale = (h - 22) / Math.max(0.6, ...folds.map((f) => Math.abs(f.reduction)));
+  const bars = folds.map((f, i) => {
+    const v = f.reduction, bh = Math.abs(v) * scale, y = v >= 0 ? y0 - bh : y0;
+    return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(1, bh)}" rx="2" class="${v >= 0 ? 'b-pos' : 'b-neg'}"><title>Week of ${day(f.from)}: ${pct(v)} removed</title></rect>`;
+  }).join('');
+  return `<svg class="folds" viewBox="0 0 ${w} ${h}" role="img" aria-label="Share of swings removed in each test week"><line x1="0" x2="${w}" y1="${y0}" y2="${y0}" class="axis"/>${bars}<text x="0" y="${h - 2}" class="t">test weeks, oldest to newest: share of swings removed</text></svg>`;
+}
+
+function stackBar(justSol, direct, hidden) {
+  const solPart = Math.max(0, Math.min(1, justSol)), ex = direct + hidden || 1;
+  const d = solPart * (direct / ex), h = solPart * (hidden / ex), own = 1 - solPart;
+  return `<div class="bar"><i class="b1" style="width:${d * 100}%"></i><i class="b2" style="width:${h * 100}%"></i><i class="b3" style="width:${own * 100}%"></i></div>
+  <div class="legend"><span><i class="b1"></i>SOL you hold</span><span><i class="b2"></i>SOL hidden in coins</span><span><i class="b3"></i>coins' own risk</span></div>`;
+}
+
+const meter = (x) => `<span class="meter"><i style="width:${Math.max(2, x * 100)}%"></i></span> ${pct(x)}`;
+
+function ungradedHtml(r) {
+  if (!r.ungraded?.length) return '';
+  const top = r.ungraded.slice(0, 6);
+  const n = r.ungradedCount ?? r.ungraded.length;
+  return `<p class="muted">Not graded: ${n} holding${n === 1 ? '' : 's'} worth ${usd(r.ungradedUsd)} (counted as 100% unhedged). ${top.map((u) => `${esc(u.symbol)} (${u.value != null ? usd(u.value) : 'no price'}: ${esc(u.reason)})`).join('; ')}${n > top.length ? '; ...' : ''}.${r.stableUsd >= 1 ? ` Stablecoins: ${usd(r.stableUsd)}.` : ''}</p>`;
+}
+
+window.addEventListener('popstate', () => { const w = new URLSearchParams(location.search).get('w'); if (w) go(w, { push: false }); });
+boot();

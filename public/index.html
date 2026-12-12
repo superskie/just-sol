@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just SOL? How much of your Solana wallet is just SOL</title>
+<meta name="description" content="Paste a Solana wallet. See how much of its swings is just SOL, what a SOL hedge would and would not remove, measured out of sample on CoinGecko onchain data.">
+<meta property="og:title" content="Just SOL?">
+<meta property="og:description" content="Paste a Solana wallet. See how much of your bag is just SOL in a costume, and the one move that takes that part out.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Just SOL?</span></a>
+  <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a><a href="https://github.com/" id="repo-link">Code</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Your memecoins might be <em>just SOL</em> in a costume.</h1>
+    <p class="lede">Paste a Solana wallet. See how much of its swings is really SOL, what a SOL hedge would have removed in weeks it never saw, and the one move that takes that part out. Read-only: no wallet connection needed.</p>
+    <form id="form" autocomplete="off">
+      <input id="wallet" name="wallet" placeholder="Solana wallet address" spellcheck="false" aria-label="Solana wallet address">
+      <button type="submit">Check</button>
+    </form>
+    <div class="examples"><span>Or try a real wallet:</span><div id="examples"></div></div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+  <section id="result" hidden></section>
+</main>
+
+<footer>
+  <p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> onchain API (prices, pools, 4h candles). Wallet balances from Solana RPC. SOL perp funding from Hyperliquid. Swaps quoted and built by Jupiter.</p>
+  <p class="small">Not financial advice. Past co-movement does not guarantee future co-movement. A SOL hedge never protects against a single coin dumping, a rug or a coin going to zero.</p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

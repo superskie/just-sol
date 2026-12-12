@@ -1,0 +1,356 @@
+{
+ "generatedAt": "2026-12-12T17:50:12.032Z",
+ "summary": {
+  "coins": 34,
+  "noPerp": 18,
+  "medianR2": 0.269,
+  "medianR2NoPerp": 0.224,
+  "medianBeta": 0.995,
+  "window": {
+   "from": "2026-09-13T16:00:00.000Z",
+   "to": "2026-12-12T16:00:00.000Z"
+  }
+ },
+ "coins": [
+  {
+   "sym": "TRUMP",
+   "name": "Official Trump",
+   "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "mcap": 239736578,
+   "perp": true,
+   "beta": 0.953,
+   "r2": 0.292,
+   "vol": 1.22
+  },
+  {
+   "sym": "PENGU",
+   "name": "Pudgy Penguins",
+   "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+   "mcap": 202816480,
+   "perp": true,
+   "beta": 1.093,
+   "r2": 0.513,
+   "vol": 1.056
+  },
+  {
+   "sym": "BONK",
+   "name": "Bonk",
+   "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "mcap": 166869859,
+   "perp": true,
+   "beta": 1.08,
+   "r2": 0.549,
+   "vol": 1.008
+  },
+  {
+   "sym": "WIF",
+   "name": "dogwifhat",
+   "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+   "mcap": 113793101,
+   "perp": true,
+   "beta": 1.045,
+   "r2": 0.494,
+   "vol": 1.029
+  },
+  {
+   "sym": "USELESS",
+   "name": "Useless Coin",
+   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+   "mcap": 79055975,
+   "perp": true,
+   "beta": 1.553,
+   "r2": 0.367,
+   "vol": 1.773
+  },
+  {
+   "sym": "FARTCOIN",
+   "name": "Fartcoin",
+   "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+   "mcap": 55642367,
+   "perp": true,
+   "beta": 1.216,
+   "r2": 0.539,
+   "vol": 1.147
+  },
+  {
+   "sym": "BAN",
+   "name": "Comedian",
+   "mint": "9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump",
+   "mcap": 55229504,
+   "perp": false,
+   "beta": 0.756,
+   "r2": 0.24,
+   "vol": 1.067
+  },
+  {
+   "sym": "MELANIA",
+   "name": "Melania Meme",
+   "mint": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+   "mcap": 44000599,
+   "perp": true,
+   "beta": 0.942,
+   "r2": 0.241,
+   "vol": 1.326
+  },
+  {
+   "sym": "BABYDOGE",
+   "name": "Baby Doge Coin",
+   "mint": "7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann",
+   "mcap": 38635140,
+   "perp": false,
+   "beta": 0.844,
+   "r2": 0.649,
+   "vol": 0.725
+  },
+  {
+   "sym": "BOME",
+   "name": "BOOK OF MEME",
+   "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+   "mcap": 28084984,
+   "perp": true,
+   "beta": 1.027,
+   "r2": 0.384,
+   "vol": 1.147
+  },
+  {
+   "sym": "MOODENG",
+   "name": "Moo Deng",
+   "mint": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+   "mcap": 24998614,
+   "perp": true,
+   "beta": 0.957,
+   "r2": 0.502,
+   "vol": 0.934
+  },
+  {
+   "sym": "POPCAT",
+   "name": "Popcat",
+   "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+   "mcap": 24187435,
+   "perp": true,
+   "beta": 1.098,
+   "r2": 0.544,
+   "vol": 1.03
+  },
+  {
+   "sym": "PNUT",
+   "name": "Peanut the Squirrel",
+   "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+   "mcap": 22824893,
+   "perp": true,
+   "beta": 0.993,
+   "r2": 0.547,
+   "vol": 0.929
+  },
+  {
+   "sym": "ZEREBRO",
+   "name": "Zerebro",
+   "mint": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
+   "mcap": 22730232,
+   "perp": true,
+   "beta": 0.799,
+   "r2": 0.116,
+   "vol": 1.621
+  },
+  {
+   "sym": "MEW",
+   "name": "cat in a dogs world",
+   "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+   "mcap": 22620462,
+   "perp": true,
+   "beta": 0.995,
+   "r2": 0.447,
+   "vol": 1.03
+  },
+  {
+   "sym": "TROLL",
+   "name": "TROLL",
+   "mint": "5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2",
+   "mcap": 19592389,
+   "perp": false,
+   "beta": 1.274,
+   "r2": 0.363,
+   "vol": 1.464
+  },
+  {
+   "sym": "NEET",
+   "name": "Not in Employment, Education, or Training",
+   "mint": "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump",
+   "mcap": 18685759,
+   "perp": false,
+   "beta": 1.408,
+   "r2": 0.235,
+   "vol": 2.009
+  },
+  {
+   "sym": "BIRB",
+   "name": "Moonbirds",
+   "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+   "mcap": 17598851,
+   "perp": false,
+   "beta": 0.654,
+   "r2": 0.016,
+   "vol": 3.521
+  },
+  {
+   "sym": "ZCAT",
+   "name": "Anonymous Cat",
+   "mint": "HcRLc9VDgjLeK154xDawfb1dmVJ98DoSqcwTHGqiDeJR",
+   "mcap": 15650794,
+   "perp": false,
+   "beta": 2.919,
+   "r2": 0.213,
+   "vol": 4.376
+  },
+  {
+   "sym": "ACT",
+   "name": "Act I The AI Prophecy",
+   "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
+   "mcap": 12087087,
+   "perp": false,
+   "beta": 0.683,
+   "r2": 0.119,
+   "vol": 1.368
+  },
+  {
+   "sym": "GIGA",
+   "name": "Gigachad",
+   "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+   "mcap": 11143218,
+   "perp": false,
+   "beta": 0.71,
+   "r2": 0.364,
+   "vol": 0.814
+  },
+  {
+   "sym": "GOAT",
+   "name": "Goatseus Maximus",
+   "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+   "mcap": 9794082,
+   "perp": true,
+   "beta": 0.752,
+   "r2": 0.185,
+   "vol": 1.209
+  },
+  {
+   "sym": "$FARTBOY",
+   "name": "Fartboy",
+   "mint": "y1AZt42vceCmStjW4zetK3VoNarC1VxJ5iDjpiupump",
+   "mcap": 9699997,
+   "perp": false,
+   "beta": 1.082,
+   "r2": 0.239,
+   "vol": 1.53
+  },
+  {
+   "sym": "PIPPIN",
+   "name": "pippin",
+   "mint": "Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump",
+   "mcap": 9679040,
+   "perp": false,
+   "beta": 0.807,
+   "r2": 0.153,
+   "vol": 1.427
+  },
+  {
+   "sym": "ANSEM",
+   "name": "The Black Bull",
+   "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+   "mcap": 7915103,
+   "perp": false,
+   "beta": 1.575,
+   "r2": 0.206,
+   "vol": 2.399
+  },
+  {
+   "sym": "PONKE",
+   "name": "PONKE",
+   "mint": "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC",
+   "mcap": 7330151,
+   "perp": false,
+   "beta": 0.751,
+   "r2": 0.105,
+   "vol": 1.607
+  },
+  {
+   "sym": "CHILLGUY",
+   "name": "Just a chill guy",
+   "mint": "Df6yfrKC8kZE3KNkrHERKzAetSxbrWeniQfyJY4Jpump",
+   "mcap": 7286050,
+   "perp": true,
+   "beta": 1.051,
+   "r2": 0.437,
+   "vol": 1.1
+  },
+  {
+   "sym": "BERT",
+   "name": "Bertram The Pomeranian",
+   "mint": "HgBRWfYxEfvPhtqkaeymCQtHCrKE46qQ43pKe8HCpump",
+   "mcap": 7092568,
+   "perp": false,
+   "beta": 0.983,
+   "r2": 0.352,
+   "vol": 1.146
+  },
+  {
+   "sym": "VINE",
+   "name": "Vine",
+   "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+   "mcap": 6806379,
+   "perp": true,
+   "beta": 1.024,
+   "r2": 0.035,
+   "vol": 3.787
+  },
+  {
+   "sym": "BUTTCOIN",
+   "name": "Buttcoin",
+   "mint": "Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump",
+   "mcap": 4595228,
+   "perp": false,
+   "beta": 1.21,
+   "r2": 0.174,
+   "vol": 2.008
+  },
+  {
+   "sym": "CLASH",
+   "name": "GeorgePlaysClashRoyale",
+   "mint": "6nR8wBnfsmXfcdDr1hovJKjvFQxNSidN6XFyfAFZpump",
+   "mcap": 4386800,
+   "perp": false,
+   "beta": 1.274,
+   "r2": 0.289,
+   "vol": 1.64
+  },
+  {
+   "sym": "WEN",
+   "name": "Wen",
+   "mint": "WENWENvqqNya429ubCdR81ZmD69brwQaaBYY6p3LCpk",
+   "mcap": 3488854,
+   "perp": false,
+   "beta": 0.874,
+   "r2": 0.138,
+   "vol": 1.627
+  },
+  {
+   "sym": "BOBO",
+   "name": "Bobo",
+   "mint": "4nV5gNwwP68zUDat26ySChREqVaQaLudfJBkSgEzpump",
+   "mcap": 3397711,
+   "perp": false,
+   "beta": 0.909,
+   "r2": 0.14,
+   "vol": 1.678
+  },
+  {
+   "sym": "AURA",
+   "name": "aura",
+   "mint": "DtR4D9FtVoTX2569gaL837ZgrB6wNjj6tkmnX9Rdk9B2",
+   "mcap": 3213413,
+   "perp": false,
+   "beta": 0.995,
+   "r2": 0.25,
+   "vol": 1.378
+  }
+ ]
+}

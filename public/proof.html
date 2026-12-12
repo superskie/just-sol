@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof: does the Just SOL? grade hold up out of sample</title>
+<meta name="description" content="Census of Solana memecoins against SOL and a calibration test of the hedge grade on random wallets, CoinGecko onchain data.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Just SOL?</span></a>
+  <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a><a href="https://github.com/" id="repo-link">Code</a></nav>
+</header>
+<main class="prose">
+  <h1>Proof</h1>
+  <p class="lede">Two questions decide whether this tool is honest: how much do Solana memecoins really move with SOL, and does the grade the app shows predict what a SOL hedge removes in the weeks after it? Both are answered below from CoinGecko onchain data, with the method and its limits.</p>
+
+  <h2>1. Census: Solana memecoins against SOL</h2>
+  <div id="census-kpis" class="kpis"></div>
+  <p class="muted" id="census-note"></p>
+  <div class="card"><table class="data" id="census"><thead><tr><th>Coin</th><th>Market cap</th><th>Perp on Hyperliquid</th><th>Moves with SOL (R²)</th><th>Beta</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>2. Calibration: does the grade predict the next 30 days?</h2>
+  <p id="cal-method"></p>
+  <div class="card"><table class="data" id="cal"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
+  <p id="cal-read"></p>
+
+  <h2>3. How the app measures a wallet</h2>
+  <ol>
+    <li><b>Holdings.</b> Native SOL and every SPL and Token-2022 balance from Solana RPC. Staked SOL (mSOL, JitoSOL, bSOL, JupSOL, INF) counts as SOL. Stablecoins are cash and stay out of the math.</li>
+    <li><b>Prices and history.</b> CoinGecko onchain API: token info and USD prices, the deepest pool of each coin, then 4-hour OHLCV candles from that pool. The top 10 coins by value are graded. A coin is left ungraded (and counted as 100% unhedged) if its pool holds under $20k, it has under 60 days of candles, or more than 35% of its 4-hour bars had no trade.</li>
+    <li><b>Just SOL share.</b> R² of the wallet's 4-hour returns (today's weights) on SOL's over the last 90 days.</li>
+    <li><b>Real bets.</b> (Σ wᵢσᵢ)² / σ²ₚ: how many independent positions would give the same diversification. Fourteen coins that all follow SOL count as about one bet.</li>
+    <li><b>Grade.</b> Walk-forward: fit the hedge ratio (beta) on 30 days, measure the volatility it removes on the next 7 days it never saw, roll weekly. The grade uses the weaker quarter of those weeks: 35% or more is Mostly SOL, 20 to 35% Partly SOL, 5 to 20% Barely SOL, under 5% Hardly SOL.</li>
+    <li><b>The move.</b> Hedge size = wallet beta × graded value. If the wallet holds SOL, swapping that SOL into USDC removes the same exposure as a short with no funding or liquidation; the app offers it as a Solana Action that builds a Jupiter swap for your wallet to sign. Anything beyond the SOL you hold would need a perp short, which the app sizes but never places.</li>
+    <li><b>Worst and best week.</b> Every 7-day stretch after the first 30 days, today's holdings, hedge sized on the 30 days before that stretch.</li>
+  </ol>
+
+  <h2>4. Limits</h2>
+  <ul>
+    <li><b>Survivorship.</b> Only coins alive and listed today are in the census and the random wallets. Coins that died or rugged are missing, and a SOL short never protects against those.</li>
+    <li><b>One market regime.</b> The data covers the last few months. Memecoins tend to move with SOL more in sell-offs and less in meme manias.</li>
+    <li><b>4-hour candles on thin pools.</b> A bar with no trade repeats the last price, which pulls beta down. Coins with many empty bars are left ungraded.</li>
+    <li><b>Today's weights.</b> The replay assumes you held today's mix all along.</li>
+    <li><b>Not advice.</b> The app reads data and builds an unsigned swap only when you ask for one.</li>
+  </ul>
+  <p class="muted" id="generated"></p>
+</main>
+<footer><p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> onchain API. SOL perp list and funding from Hyperliquid.</p></footer>
+<script type="module">
+const pct = (x, d = 0) => (x == null ? 'n/a' : (x * 100).toFixed(d) + '%');
+const usd = (x) => x >= 1e9 ? '$' + (x / 1e9).toFixed(1) + 'B' : x >= 1e6 ? '$' + Math.round(x / 1e6) + 'M' : '$' + Math.round(x / 1e3) + 'k';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const [census, proof] = await Promise.all([fetch('/data/census.json').then((r) => r.json()), fetch('/data/proof.json').then((r) => r.json())]);
+const s = census.summary;
+document.querySelector('#census-kpis').innerHTML = [
+  [s.coins, 'memecoins measured'], [s.noPerp, 'of them have no Hyperliquid perp'],
+  [pct(s.medianR2), 'median share of a coin\'s moves that SOL explains'], [pct(s.medianR2NoPerp), 'same, coins with no perp'],
+].map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join('');
+document.querySelector('#census-note').textContent = `CoinGecko category "Solana Meme", market cap at least $3M, 24h volume at least $50k, a pool with at least $20k liquidity. 4-hour candles, ${day(s.window.from)} to ${day(s.window.to)}. A single coin follows SOL only loosely; a basket of them follows SOL more, because their own noise partly cancels.`;
+document.querySelector('#census tbody').innerHTML = census.coins.map((c) => `<tr><td>${esc(c.sym)}</td><td>${usd(c.mcap)}</td><td>${c.perp ? 'yes' : 'no'}</td><td>${pct(c.r2)}</td><td>${c.beta.toFixed(2)}</td></tr>`).join('');
+const m = proof.method;
+document.querySelector('#cal-method').innerHTML = `${m.wallets} random wallets (${esc(m.walletShape)}) built from the ${m.coins} coins. Each was graded at a cutoff (${m.cutoffs.map(day).join(', ')}) using only the 90 days before it, exactly as the app grades a wallet today. Then a SOL hedge sized on the 30 days before the cutoff was held for the next 30 days, and we measured how much of the wallet's volatility it actually removed.`;
+document.querySelector('#cal tbody').innerHTML = proof.bands.map((b) => `<tr><td>${esc(b.label)}</td><td>${b.wallets}</td><td>${pct(b.medianRealized)}</td><td>${pct(b.p25Realized)}</td><td>${pct(b.shareWorse, 1)}</td></tr>`).join('');
+const ordered = proof.bands.filter((b) => b.medianRealized != null).every((b, i, a) => i === 0 || a[i - 1].medianRealized >= b.medianRealized);
+document.querySelector('#cal-read').innerHTML = `${ordered ? 'The grades order correctly: a better grade was followed by a bigger reduction.' : 'The grades do not order cleanly in this run; read the raw numbers, not the labels.'} Across all wallets the hedge removed a median ${pct(proof.overall.medianRealized)} of volatility and made ${pct(proof.overall.shareWorse, 1)} of wallets worse. Correlation between the score and the later result: ${proof.scoreVsRealizedCorr.toFixed(2)}. Even "Hardly SOL" wallets saw some reduction: the label means the hedge is weak, not useless. An earlier rule that demoted a wallet after any bad test week broke this ordering, so it was dropped (its numbers stay in <a href="/data/proof.json">proof.json</a>).`;
+document.querySelector('#generated').textContent = `Generated ${new Date(proof.generatedAt).toUTCString()} by scripts/study.mjs. Raw files: /data/census.json, /data/proof.json.`;
+</script>
+</body>
+</html>
