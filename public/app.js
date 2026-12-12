@@ -77,6 +77,7 @@ function render(r, ex) {
   ${exNote}
   <p class="verdict">${verdict(r)}</p>
   <div class="headline card">
+    <img class="hmascot" src="/mascot.svg" alt="" width="120" height="130">
     <div class="big">${pct(r.justSol)}</div>
     <div><h2>of this wallet's swings are just SOL.</h2>
     <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}): ${usd(r.total)} graded${coverageText(r)}.</p>

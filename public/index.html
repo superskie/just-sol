@@ -11,40 +11,44 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Just SOL?</span></a>
+  <a class="brand" href="/"><img src="/mascot.svg" alt="" width="36" height="39" style="border:0;box-shadow:none"><span>Just SOL?</span></a>
   <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a></nav>
 </header>
 
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="pulse"></span>Live on Solana &middot; CoinGecko onchain data</div>
+      <div class="eyebrow"><span class="pulse"></span>Live on Solana &middot; powered by CoinGecko</div>
       <h1>How much of your wallet is <em>just SOL?</em></h1>
       <p class="lede">Your memecoins might be SOL in a costume. Paste a wallet: see how much of its swings is really SOL, what a hedge would have removed in weeks it never saw, and the one move that takes that part out.</p>
       <form id="form" autocomplete="off">
         <input id="wallet" name="wallet" placeholder="Paste a Solana wallet address" spellcheck="false" aria-label="Solana wallet address">
-        <button type="submit">Check wallet</button>
+        <button type="submit">Unmask it &rarr;</button>
       </form>
       <p class="readonly">Read-only. No wallet connection.</p>
       <div class="examples"><span>Try a real wallet</span><div id="examples"></div></div>
     </div>
-    <button class="preview" type="button" data-w="28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV" aria-label="Open the example result">
-      <div class="label">Example wallet &middot; $9.0M</div>
-      <div class="pbig">83<span>%</span></div>
-      <div class="pcap">of its swings is just SOL</div>
-      <div class="pbar"><i style="width:83%"></i></div>
-      <div class="pstats">
-        <div><span class="label">Grade</span><b class="accent">Mostly SOL</b></div>
-        <div><span class="label">Fix</span><b>1 swap</b></div>
-        <div><span class="label">Window</span><b>90d</b></div>
-      </div>
-      <div class="pcta">Open this result &rarr;</div>
-    </button>
+    <div class="stage">
+      <div class="bubble">psst... I'm just SOL in a costume</div>
+      <img class="mascot" src="/mascot.svg" alt="A SOL coin wearing a dog costume" width="240" height="260">
+      <button class="preview" type="button" data-w="28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV" aria-label="Open the example result">
+        <div class="label">Example wallet &middot; $9.0M</div>
+        <div class="pbig">83<span>%</span></div>
+        <div class="pcap">of its swings is just SOL</div>
+        <div class="pbar"><i style="width:83%"></i></div>
+        <div class="pstats">
+          <div><span class="label">Grade</span><b class="accent">Mostly SOL</b></div>
+          <div><span class="label">Fix</span><b>1 swap</b></div>
+          <div><span class="label">Window</span><b>90d</b></div>
+        </div>
+        <div class="pcta">Open this result &rarr;</div>
+      </button>
+    </div>
   </section>
 
   <section id="status" class="status" hidden></section>
