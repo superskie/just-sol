@@ -4,6 +4,8 @@
 
 Most Solana memecoins have no perp, so holders who want less risk have one tool: sell. But a big part of a memecoin's moves is SOL itself. Just SOL? measures that part for a whole wallet from CoinGecko onchain data, grades how well a SOL hedge would work (out of sample, calibrated on random wallets), and, if the wallet holds SOL, builds the hedge as a plain SOL to USDC swap you sign in your own wallet. It also says plainly when a hedge will not help.
 
+Start with the "SOL plus Fartcoin" example: it shows the full flow, including the swap you can sign.
+
 Live app: `<add the Cloudflare Pages URL>` · Proof page: `/proof` · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
 
 | Landing | Result |

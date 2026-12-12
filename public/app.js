@@ -87,7 +87,7 @@ function render(r, ex) {
       <div class="label">Hedge grade</div>
       <div class="band">${esc(g.band.label)}</div>
       <p>In ${r.folds.length} test weeks the hedge never saw (sized on the 30 days before each), a SOL short removed <b>${pct(g.min)} to ${pct(g.max)}</b> of this wallet's swings. In the weaker quarter of weeks: <b>${pct(g.score)}</b>.</p>
-      ${bs ? `<p class="muted">On the Proof page, ${bs.wallets} random wallets graded "${esc(bs.label)}" saw a median <b>${pct(bs.medianRealized)}</b> removed over the next 30 days (1 in 4 got under ${pct(bs.p25Realized)}).</p>` : ''}
+      ${bs && g.band.key !== 'none' ? `<p class="muted">On the Proof page, ${bs.wallets} random wallets graded "${esc(bs.label)}" saw a median <b>${pct(bs.medianRealized)}</b> removed over the next 30 days (1 in 4 got under ${pct(bs.p25Realized)}).</p>` : ''}
       ${g.betaCv > 0.4 && g.band.key !== 'none' ? `<p class="warn">The SOL link of this wallet changed a lot from week to week (beta varied ${pct(g.betaCv)}), so treat the size below as rough.</p>` : ''}
       ${foldChart(r.folds)}
     </div>
@@ -136,7 +136,7 @@ function render(r, ex) {
 
   <details class="card sources"><summary>Every number comes from these calls (${r.sources.length})</summary>
     <ul>${r.sources.map((s) => `<li><b>${esc(s.label)}</b> <code>${esc(s.url)}</code></li>`).join('')}</ul>
-    <p class="muted">Data by CoinGecko (onchain API, Analyst plan). The key stays on the server; these are the request URLs without it.</p>
+    <p class="muted">Data by CoinGecko (onchain API, Analyst plan). The key stays on the server; these are the request URLs without it. To replay one: <code>curl -H "x-cg-pro-api-key: YOUR_KEY" "&lt;url&gt;"</code></p>
   </details>`;
 
   $('#live')?.addEventListener('click', () => go(r.wallet, { push: false, live: true }));
@@ -193,7 +193,9 @@ function moveHtml(r) {
 function foldChart(folds) {
   if (!folds?.length) return '';
   const w = 280, h = 70, bw = w / folds.length;
-  const y0 = h - 14, scale = (h - 22) / Math.max(0.6, ...folds.map((f) => Math.abs(f.reduction)));
+  const neg = Math.max(0, ...folds.map((f) => -f.reduction)), pos = Math.max(0.6, ...folds.map((f) => f.reduction));
+  const scale = (h - 26) / (pos + neg);
+  const y0 = h - 16 - neg * scale;
   const bars = folds.map((f, i) => {
     const v = f.reduction, bh = Math.abs(v) * scale, y = v >= 0 ? y0 - bh : y0;
     return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(1, bh)}" rx="2" class="${v >= 0 ? 'b-pos' : 'b-neg'}"><title>Week of ${day(f.from)}: ${pct(v)} removed</title></rect>`;

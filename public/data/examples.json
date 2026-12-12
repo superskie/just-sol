@@ -4,34 +4,34 @@
   "title": "SOL plus Fartcoin",
   "note": "A public wallet that holds SOL next to its memecoins, so the hedge can be a plain swap.",
   "band": "Mostly SOL",
-  "justSol": 0.8281956939350573
+  "justSol": 0.8277873679056515
  },
  {
   "wallet": "AgnaNYcNXDL5Kzjptxb4tLF4NRs1GunRh2SdVCdLST3T",
   "title": "Political memes, little SOL",
   "note": "A public wallet of TRUMP, MELANIA, ZEREBRO and friends with a little SOL.",
   "band": "Mostly SOL",
-  "justSol": 0.6264439699860537
+  "justSol": 0.6266023206810023
  },
  {
   "wallet": "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
   "title": "AI-agent coins",
   "note": "A public wallet spread over AI-agent memecoins.",
   "band": "Partly SOL",
-  "justSol": 0.4412306817701185
+  "justSol": 0.4404415156887094
  },
  {
   "wallet": "GRWqbdwRLEyUKJKJfvfYUjxQDcaowTLu3ASBXznB4VKd",
   "title": "A $50k WEN bag",
   "note": "A public mid-size wallet, mostly WEN.",
   "band": "Barely SOL",
-  "justSol": 0.20278916295264934
+  "justSol": 0.20286146684012288
  },
  {
   "wallet": "95NeynbGtEjMcaLo8igg75przKhACdGgwq38R98mRS6y",
   "title": "One-coin BIRB whale",
   "note": "A public wallet that holds almost only BIRB.",
   "band": "Hardly SOL",
-  "justSol": 0.01651825234475179
+  "justSol": 0.016513089727928577
  }
 ]
