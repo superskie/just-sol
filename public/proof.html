@@ -11,7 +11,7 @@
 <body>
 <header class="top">
   <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Just SOL?</span></a>
-  <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a><a href="https://github.com/" id="repo-link">Code</a></nav>
+  <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a></nav>
 </header>
 <main class="prose">
   <h1>Proof</h1>
@@ -26,13 +26,17 @@
   <p id="cal-method"></p>
   <div class="card"><table class="data" id="cal"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
   <p id="cal-read"></p>
+  <h3>Wallets with no SOL of their own</h3>
+  <p class="muted">Half the random wallets also hold SOL, which makes their link to SOL stronger by construction. The same table for memecoin-only wallets:</p>
+  <div class="card"><table class="data" id="cal-nosol"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="cal-caveats"></p>
 
   <h2>3. How the app measures a wallet</h2>
   <ol>
     <li><b>Holdings.</b> Native SOL and every SPL and Token-2022 balance from Solana RPC. Staked SOL (mSOL, JitoSOL, bSOL, JupSOL, INF) counts as SOL. Stablecoins are cash and stay out of the math.</li>
     <li><b>Prices and history.</b> CoinGecko onchain API: token info and USD prices, the deepest pool of each coin, then 4-hour OHLCV candles from that pool. The top 10 coins by value are graded. A coin is left ungraded (and counted as 100% unhedged) if its pool holds under $20k, it has under 60 days of candles, or more than 35% of its 4-hour bars had no trade.</li>
     <li><b>Just SOL share.</b> R² of the wallet's 4-hour returns (today's weights) on SOL's over the last 90 days.</li>
-    <li><b>Real bets.</b> (Σ wᵢσᵢ)² / σ²ₚ: how many independent positions would give the same diversification. Fourteen coins that all follow SOL count as about one bet.</li>
+    <li><b>Real bets.</b> (Σ wᵢσᵢ)² / σ²ₚ: how many independent positions would give the same diversification. Ten coins that all follow SOL closely count as about one bet.</li>
     <li><b>Grade.</b> Walk-forward: fit the hedge ratio (beta) on 30 days, measure the volatility it removes on the next 7 days it never saw, roll weekly. The grade uses the weaker quarter of those weeks: 35% or more is Mostly SOL, 20 to 35% Partly SOL, 5 to 20% Barely SOL, under 5% Hardly SOL.</li>
     <li><b>The move.</b> Hedge size = wallet beta × graded value. If the wallet holds SOL, swapping that SOL into USDC removes the same exposure as a short with no funding or liquidation; the app offers it as a Solana Action that builds a Jupiter swap for your wallet to sign. Anything beyond the SOL you hold would need a perp short, which the app sizes but never places.</li>
     <li><b>Worst and best week.</b> Every 7-day stretch after the first 30 days, today's holdings, hedge sized on the 30 days before that stretch.</li>
@@ -63,10 +67,15 @@ document.querySelector('#census-kpis').innerHTML = [
 document.querySelector('#census-note').textContent = `CoinGecko category "Solana Meme", market cap at least $3M, 24h volume at least $50k, a pool with at least $20k liquidity. 4-hour candles, ${day(s.window.from)} to ${day(s.window.to)}. A single coin follows SOL only loosely; a basket of them follows SOL more, because their own noise partly cancels.`;
 document.querySelector('#census tbody').innerHTML = census.coins.map((c) => `<tr><td>${esc(c.sym)}</td><td>${usd(c.mcap)}</td><td>${c.perp ? 'yes' : 'no'}</td><td>${pct(c.r2)}</td><td>${c.beta.toFixed(2)}</td></tr>`).join('');
 const m = proof.method;
-document.querySelector('#cal-method').innerHTML = `${m.wallets} random wallets (${esc(m.walletShape)}) built from the ${m.coins} coins. Each was graded at a cutoff (${m.cutoffs.map(day).join(', ')}) using only the 90 days before it, exactly as the app grades a wallet today. Then a SOL hedge sized on the 30 days before the cutoff was held for the next 30 days, and we measured how much of the wallet's volatility it actually removed.`;
-document.querySelector('#cal tbody').innerHTML = proof.bands.map((b) => `<tr><td>${esc(b.label)}</td><td>${b.wallets}</td><td>${pct(b.medianRealized)}</td><td>${pct(b.p25Realized)}</td><td>${pct(b.shareWorse, 1)}</td></tr>`).join('');
+document.querySelector('#cal-method').innerHTML = `${m.wallets} random wallets (${esc(m.walletShape)}) built from the ${m.coins} coins. Each was graded at a cutoff (${m.cutoffs.map(day).join(', ')}) using only the 90 days before it, with the same grade rule and coin filter as the app (the app also drops coins with thin pools or no recent trades, which the study cannot check for past dates). Then a SOL hedge sized on the 30 days before the cutoff was held for the next 30 days, and we measured how much of the wallet's volatility it actually removed.`;
+const rowsHtml = (bands) => bands.map((b) => `<tr><td>${esc(b.label)}</td><td>${b.wallets}</td><td>${pct(b.medianRealized)}</td><td>${pct(b.p25Realized)}</td><td>${pct(b.shareWorse, 1)}</td></tr>`).join('');
+document.querySelector('#cal tbody').innerHTML = rowsHtml(proof.bands);
+if (proof.bandsNoSol) document.querySelector('#cal-nosol tbody').innerHTML = rowsHtml(proof.bandsNoSol);
+const thin = (proof.bandsNoSol || []).filter((b) => b.wallets > 0 && b.wallets < 30);
+if (thin.length) document.querySelector('#cal-nosol').insertAdjacentHTML('afterend', `<p class="muted">${thin.map((b) => `Only ${b.wallets} memecoin-only wallets reached "${esc(b.label)}"`).join('; ')}, too few to read. Without SOL in the wallet, the hedge removed less, and the lower grades still order correctly.</p>`);
+document.querySelector('#cal-caveats').textContent = `${proof.method.overlap || ''} The labels are conservative on purpose: they come from the weaker quarter of 7-day test weeks, while the table measures 30 days, so wallets usually did better than their band's lower edge.`;
 const ordered = proof.bands.filter((b) => b.medianRealized != null).every((b, i, a) => i === 0 || a[i - 1].medianRealized >= b.medianRealized);
-document.querySelector('#cal-read').innerHTML = `${ordered ? 'The grades order correctly: a better grade was followed by a bigger reduction.' : 'The grades do not order cleanly in this run; read the raw numbers, not the labels.'} Across all wallets the hedge removed a median ${pct(proof.overall.medianRealized)} of volatility and made ${pct(proof.overall.shareWorse, 1)} of wallets worse. Correlation between the score and the later result: ${proof.scoreVsRealizedCorr.toFixed(2)}. Even "Hardly SOL" wallets saw some reduction: the label means the hedge is weak, not useless. An earlier rule that demoted a wallet after any bad test week broke this ordering, so it was dropped (its numbers stay in <a href="/data/proof.json">proof.json</a>).`;
+document.querySelector('#cal-read').innerHTML = `${ordered ? 'The grades order correctly: a better grade was followed by a bigger reduction.' : 'The grades do not order cleanly in this run; read the raw numbers, not the labels.'} Across all wallets the hedge removed a median ${pct(proof.overall.medianRealized)} of volatility and made ${pct(proof.overall.shareWorse, 1)} of wallets worse. Correlation between the score and the later result: ${proof.scoreVsRealizedCorr.toFixed(2)}. Even "Hardly SOL" wallets saw some reduction: the label means the hedge is weak, not useless. An earlier rule that demoted a wallet after any bad test week did not separate Barely from Hardly SOL, so it was dropped (its numbers stay in <a href="/data/proof.json">proof.json</a>).`;
 document.querySelector('#generated').textContent = `Generated ${new Date(proof.generatedAt).toUTCString()} by scripts/study.mjs. Raw files: /data/census.json, /data/proof.json.`;
 </script>
 </body>

@@ -74,10 +74,12 @@ function render(r, ex) {
   el.innerHTML = `
   <div class="wallethead"><span class="mono">${short(r.wallet)}</span> <a href="https://solscan.io/account/${r.wallet}" target="_blank" rel="noopener">Solscan</a></div>
   ${exNote}
+  <p class="verdict">${verdict(r)}</p>
   <div class="headline card">
     <div class="big">${pct(r.justSol)}</div>
     <div><h2>of this wallet's swings are just SOL.</h2>
-    <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}), ${usd(r.total)} graded.</p></div>
+    <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}): ${usd(r.total)} graded${r.coverage < 0.995 ? `, ${pct(r.coverage)} of the wallet's non-stable value` : ''}.</p>
+    <p class="muted">${pct(r.justSol)} is the share of the variance SOL explains. Even a perfect SOL hedge could shrink the size of the swings by at most ${pct(r.maxRemovable)}; the grade below shows what it really did.</p></div>
   </div>
 
   <div class="grid2">
@@ -92,7 +94,7 @@ function render(r, ex) {
     <div class="card">
       <div class="label">Where the SOL sits</div>
       <div class="stack">${stackBar(r.justSol, direct, Math.max(0, hidden))}</div>
-      <p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its beta to SOL).</p>
+      <p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its 30-day beta to SOL).</p>
       <p class="muted">The bar splits the wallet's swings: ${pct(r.justSol)} follow SOL, ${pct(1 - r.justSol)} come from the coins themselves (their own news, rugs, rotations), which no SOL hedge touches.</p>
     </div>
   </div>
@@ -142,11 +144,19 @@ function render(r, ex) {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function verdict(r) {
+  const k = r.grade.band.key, red = pct(r.grade.score), sol = r.hedge.swapUsd >= 1;
+  if (k === 'mostly') return `Verdict: this wallet is mostly a SOL bet in disguise. A SOL hedge took out ${pct(r.grade.min)} to ${pct(r.grade.max)} of its swings in weeks it never saw${sol ? ', and part of it is a plain swap you can sign here' : ''}.`;
+  if (k === 'partly') return `Verdict: SOL drives part of this wallet. A SOL hedge took out ${pct(r.grade.min)} to ${pct(r.grade.max)} of its swings; the rest is its coins' own risk.`;
+  if (k === 'barely') return `Verdict: this wallet is mostly its own coins' risk. A SOL hedge would trim only a little (${red} in the weaker weeks).`;
+  return 'Verdict: this wallet barely follows SOL. A SOL hedge will not protect it; only smaller positions will.';
+}
+
 function moveTitle(r) {
   const k = r.grade.band.key, t = usd(r.hedge.targetUsd);
   if (k === 'mostly' || k === 'partly') return `<h3>Take out ${t} of SOL exposure</h3>`;
   if (k === 'barely') return `<h3>A SOL hedge helps little here</h3><p>Most of this wallet's risk is its coins' own. If you still want to cut the SOL part, the size is ${t}:</p>`;
-  return `<h3>A SOL hedge will not help this wallet</h3><p>Its coins barely follow SOL, so a short would mostly add risk of its own. The way to lower this wallet's risk is holding less of its biggest coin. For reference, the SOL-linked part is ${t}:</p>`;
+  return `<h3>A SOL hedge removes little here</h3><p>This wallet's coins barely follow SOL, so a SOL short leaves almost all of its risk in place. The way to lower that risk is holding less of its biggest coin. For reference, the SOL-linked part is ${t}:</p>`;
 }
 
 function moveHtml(r) {
@@ -156,11 +166,11 @@ function moveHtml(r) {
   if (h.swapUsd >= 1) {
     const actionUrl = `${location.origin}/api/actions/hedge?usd=${Math.round(h.swapUsd)}`;
     const blink = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl)}`;
-    parts.push(`<div class="step"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
+    parts.push(`<div class="step"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
       <div class="actions"><a class="btn" href="${blink}" target="_blank" rel="noopener">Open the swap in your wallet</a><code class="mono small">${esc(actionUrl)}</code></div>
       <p class="muted">A Solana Action (Blink): the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.</p></div>`);
   }
-  if (h.perpUsd >= 1) {
+  if (h.perpUsd >= Math.max(1, 0.01 * h.targetUsd)) {
     const f = r.funding;
     parts.push(`<div class="step"><b>${h.swapUsd >= 1 ? '2' : '1'}. The other ${usd(h.perpUsd)}${h.swapUsd >= 1 ? ' needs' : ' would need'} a SOL perp short</b>, because ${h.swapUsd >= 1 ? 'your SOL runs out' : 'this wallet holds no spare SOL'}. That happens off Solana (for example Hyperliquid) and we do not place it for you. It needs collateral and can be liquidated if SOL rallies while your coins lag.${f ? ` SOL funding over the last 30 days: ${f.sum30d >= 0 ? 'shorts received' : 'shorts paid'} ${pct(Math.abs(f.sum30d), 2)} of the position.` : ''}</div>`);
   }
@@ -189,9 +199,11 @@ const meter = (x) => `<span class="meter"><i style="width:${Math.max(2, x * 100)
 
 function ungradedHtml(r) {
   if (!r.ungraded?.length) return '';
-  const top = r.ungraded.slice(0, 6);
-  const n = r.ungradedCount ?? r.ungraded.length;
-  return `<p class="muted">Not graded: ${n} holding${n === 1 ? '' : 's'} worth ${usd(r.ungradedUsd)} (counted as 100% unhedged). ${top.map((u) => `${esc(u.symbol)} (${u.value != null ? usd(u.value) : 'no price'}: ${esc(u.reason)})`).join('; ')}${n > top.length ? '; ...' : ''}.${r.stableUsd >= 1 ? ` Stablecoins: ${usd(r.stableUsd)}.` : ''}</p>`;
+  const top = r.ungraded.filter((u) => !u.spam).slice(0, 6);
+  const n = (r.ungradedCount ?? r.ungraded.length) - (r.spamCount || 0);
+  const spam = r.spamCount ? ` Ignored: ${r.spamCount} token${r.spamCount === 1 ? '' : 's'} with under $1k traded in 24h (likely spam or airdrops, prices not trusted).` : '';
+  if (n <= 0) return spam ? `<p class="muted">${spam.trim()}</p>` : '';
+  return `<p class="muted">Not graded: ${n} holding${n === 1 ? '' : 's'} worth ${usd(r.ungradedUsd)} (counted as 100% unhedged). ${top.map((u) => `${esc(u.symbol)} (${u.value != null ? usd(u.value) : 'no price'}: ${esc(u.reason)})`).join('; ')}${n > top.length ? '; ...' : ''}.${r.stableUsd >= 1 ? ` Stablecoins: ${usd(r.stableUsd)}.` : ''}${spam}</p>`;
 }
 
 window.addEventListener('popstate', () => { const w = new URLSearchParams(location.search).get('w'); if (w) go(w, { push: false }); });

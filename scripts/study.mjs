@@ -87,7 +87,9 @@ const fit = FIT_DAYS * BARS_PER_DAY, test = TEST_DAYS * BARS_PER_DAY, H = 30 * B
 const cutoffs = [];
 for (let c = last - H; c - W >= 0 && cutoffs.length < 3; c -= 15 * BARS_PER_DAY) cutoffs.push(c);
 const rows = [];
-const eligibleAt = (c) => tokens.filter((t) => t.firstIdx <= c - W);
+// Same coin filter as the app: history over the whole window and at most 35% of 4h bars without a trade.
+const gapShareAt = (t, c) => { const px = t.px.slice(c - W, c + 1); let g = 0; for (let i = 1; i < px.length; i++) if (px[i] === px[i - 1]) g++; return g / px.length; };
+const eligibleAt = (c) => tokens.filter((t) => t.firstIdx <= c - W && gapShareAt(t, c) <= 0.35);
 for (const cut of cutoffs) {
   const pool = eligibleAt(cut);
   for (let k = 0; k < 400; k++) {
@@ -110,8 +112,8 @@ for (const cut of cutoffs) {
     rows.push({ cut, band: g.band.key, band2: g2.band.key, score: g.score, realized, n: pick.length, sol: solShare > 0 });
   }
 }
-const bands = S.BANDS.map((b) => {
-  const rs = rows.filter((r) => r.band === b.key).map((r) => r.realized);
+const bandTable = (subset) => S.BANDS.map((b) => {
+  const rs = subset.filter((r) => r.band === b.key).map((r) => r.realized);
   return {
     key: b.key, label: b.label, wallets: rs.length,
     medianRealized: rs.length ? +S.median(rs).toFixed(3) : null,
@@ -120,6 +122,8 @@ const bands = S.BANDS.map((b) => {
     shareAtLeastBandMin: rs.length && b.min > -Infinity ? +(rs.filter((x) => x >= b.min).length / rs.length).toFixed(3) : null,
   };
 });
+const bands = bandTable(rows);
+const bandsNoSol = bandTable(rows.filter((r) => !r.sol));
 const alt = S.BANDS.map((b) => { const rs = rows.filter((r) => r.band2 === b.key).map((r) => r.realized); return { key: b.key, n: rs.length, med: rs.length ? +S.median(rs).toFixed(3) : null, p25: rs.length ? +S.quantile(rs, 0.25).toFixed(3) : null }; });
 const proof = {
   generatedAt: new Date().toISOString(), method: {
@@ -127,8 +131,10 @@ const proof = {
     gradedOn: '90 days of 4h candles before the cutoff (walk-forward: fit 30 days, test 7, rolled weekly)',
     hedge: 'beta fitted on the 30 days before the cutoff, held fixed for the next 30 days',
     walletShape: '2-8 coins with skewed weights, half of them also holding 0-60% in SOL', coins: tokens.length,
+    overlap: 'Three cutoffs 15 days apart on the same coin list: the 30-day outcome windows overlap and the wallets share coins, so the 1,200 results are far from 1,200 independent tests.',
   },
   bands,
+  bandsNoSol,
   droppedDemotionRule: alt,
   overall: { medianRealized: +S.median(rows.map((r) => r.realized)).toFixed(3), shareWorse: +(rows.filter((r) => r.realized < 0).length / rows.length).toFixed(3) },
   scoreVsRealizedCorr: +Math.sqrt(S.r2(rows.map((r) => r.realized), rows.map((r) => r.score ?? 0))).toFixed(3),

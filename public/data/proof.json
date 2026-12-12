@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T17:50:12.032Z",
+ "generatedAt": "2026-12-12T18:07:33.266Z",
  "method": {
   "wallets": 1200,
   "cutoffs": [
@@ -10,33 +10,34 @@
   "gradedOn": "90 days of 4h candles before the cutoff (walk-forward: fit 30 days, test 7, rolled weekly)",
   "hedge": "beta fitted on the 30 days before the cutoff, held fixed for the next 30 days",
   "walletShape": "2-8 coins with skewed weights, half of them also holding 0-60% in SOL",
-  "coins": 35
+  "coins": 37,
+  "overlap": "Three cutoffs 15 days apart on the same coin list: the 30-day outcome windows overlap and the wallets share coins, so the 1,200 results are far from 1,200 independent tests."
  },
  "bands": [
   {
    "key": "mostly",
    "label": "Mostly SOL",
-   "wallets": 234,
-   "medianRealized": 0.545,
-   "p25Realized": 0.411,
+   "wallets": 236,
+   "medianRealized": 0.551,
+   "p25Realized": 0.414,
    "shareWorse": 0,
-   "shareAtLeastBandMin": 0.808
+   "shareAtLeastBandMin": 0.805
   },
   {
    "key": "partly",
    "label": "Partly SOL",
-   "wallets": 450,
-   "medianRealized": 0.389,
-   "p25Realized": 0.266,
+   "wallets": 446,
+   "medianRealized": 0.39,
+   "p25Realized": 0.282,
    "shareWorse": 0,
-   "shareAtLeastBandMin": 0.82
+   "shareAtLeastBandMin": 0.848
   },
   {
    "key": "barely",
    "label": "Barely SOL",
-   "wallets": 450,
+   "wallets": 452,
    "medianRealized": 0.28,
-   "p25Realized": 0.188,
+   "p25Realized": 0.19,
    "shareWorse": 0.007,
    "shareAtLeastBandMin": 0.94
   },
@@ -44,8 +45,46 @@
    "key": "none",
    "label": "Hardly SOL",
    "wallets": 66,
-   "medianRealized": 0.21,
+   "medianRealized": 0.202,
    "p25Realized": 0.151,
+   "shareWorse": 0,
+   "shareAtLeastBandMin": null
+  }
+ ],
+ "bandsNoSol": [
+  {
+   "key": "mostly",
+   "label": "Mostly SOL",
+   "wallets": 12,
+   "medianRealized": 0.327,
+   "p25Realized": 0.263,
+   "shareWorse": 0,
+   "shareAtLeastBandMin": 0.333
+  },
+  {
+   "key": "partly",
+   "label": "Partly SOL",
+   "wallets": 238,
+   "medianRealized": 0.364,
+   "p25Realized": 0.253,
+   "shareWorse": 0,
+   "shareAtLeastBandMin": 0.828
+  },
+  {
+   "key": "barely",
+   "label": "Barely SOL",
+   "wallets": 325,
+   "medianRealized": 0.269,
+   "p25Realized": 0.169,
+   "shareWorse": 0.006,
+   "shareAtLeastBandMin": 0.92
+  },
+  {
+   "key": "none",
+   "label": "Hardly SOL",
+   "wallets": 52,
+   "medianRealized": 0.193,
+   "p25Realized": 0.136,
    "shareWorse": 0,
    "shareAtLeastBandMin": null
   }
@@ -53,33 +92,33 @@
  "droppedDemotionRule": [
   {
    "key": "mostly",
-   "n": 225,
-   "med": 0.541,
-   "p25": 0.409
+   "n": 226,
+   "med": 0.55,
+   "p25": 0.406
   },
   {
    "key": "partly",
-   "n": 415,
-   "med": 0.389,
-   "p25": 0.267
+   "n": 416,
+   "med": 0.392,
+   "p25": 0.282
   },
   {
    "key": "barely",
-   "n": 366,
-   "med": 0.28,
-   "p25": 0.185
+   "n": 361,
+   "med": 0.283,
+   "p25": 0.191
   },
   {
    "key": "none",
-   "n": 194,
-   "med": 0.268,
-   "p25": 0.187
+   "n": 197,
+   "med": 0.264,
+   "p25": 0.183
   }
  ],
  "overall": {
-  "medianRealized": 0.342,
+  "medianRealized": 0.343,
   "shareWorse": 0.003
  },
- "scoreVsRealizedCorr": 0.55,
+ "scoreVsRealizedCorr": 0.565,
  "survivorship": "Only coins alive and listed today are in the sample. Coins that died or rugged are missing, and a SOL short never protects against those."
 }

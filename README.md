@@ -15,9 +15,9 @@ Live app: `<add the Cloudflare Pages URL>` · Proof page: `/proof` · Track: Ana
 ## What you get for a wallet
 
 - **Just SOL share**: the share of the wallet's 4-hour swings that SOL explains over the last 90 days.
-- **Real bets**: 14 coins that all follow SOL count as about one bet.
+- **Real bets**: ten coins that all follow SOL closely count as about one bet.
 - **Hedge grade** (Mostly / Partly / Barely / Hardly SOL): walk-forward test, hedge fitted on 30 days and measured on the next 7 days it never saw, rolled weekly. The grade uses the weaker quarter of those weeks, and the page shows what wallets with the same grade got over the next 30 days in the calibration study.
-- **Where the SOL sits**: SOL held directly versus SOL exposure hidden inside the coins (value times beta).
+- **Where the SOL sits**: SOL held directly versus SOL exposure hidden inside the coins (value times 30-day beta). The hedge size uses the same 30-day fit the grade tests.
 - **The move**: the hedge size. If the wallet holds SOL, a SOL to USDC swap through Jupiter, offered as a Solana Action (Blink) that your wallet signs. The rest would need a SOL perp short, which the app sizes but never places.
 - **Worst and best week** in dollars, unhedged versus hedged (hedge sized on the 30 days before that week), so the upside you give up is on the page too.
 - **Coin by coin**: value, R² and beta to SOL, share of the wallet's risk, and a flag on coins a SOL hedge does nothing for.
@@ -49,6 +49,10 @@ npx wrangler pages secret put COINGECKO_API_KEY --project-name just-sol
 npm run deploy
 ```
 
+Also set `SOLANA_RPC_URL` as a secret (any mainnet RPC with a free key, e.g. Helius or QuickNode): public RPCs often refuse requests from Cloudflare.
+
+The "Open the swap in your wallet" button goes through dial.to, which needs the Action on a public HTTPS URL, so it works on the deployed site, not on 127.0.0.1.
+
 `public/` is the static site; `functions/` holds the API (`/api/analyze`), the Solana Action (`/api/actions/hedge`) and `/actions.json`. The local server (`server.mjs`) runs the same handlers from `lib/handlers.mjs`.
 
 ## How the CoinGecko API is used
@@ -73,7 +77,7 @@ The key stays on the server (Pages Function secret). Each result lists the reque
 
 ## Method and limits
 
-The [Proof page](public/proof.html) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 21%), and under 1% of wallets got worse. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
+The [Proof page](public/proof.html) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed over the next 30 days, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 20%), and under 1% of wallets got worse. Memecoin-only wallets get less from the hedge (Partly 36%, Barely 27%, Hardly 19%), and few of them reach Mostly SOL. The random wallets share coins and overlapping windows, so they are far from independent tests. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
 
 Other data: SOL perp funding and the perp list from the Hyperliquid info API; swap quotes and transactions from the Jupiter API.
 

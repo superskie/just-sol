@@ -87,3 +87,20 @@ test('analyzeSeries: a coin unrelated to SOL grades as Hardly SOL', () => {
   assert.ok(res.justSol < 0.05);
   assert.equal(res.hedge.swapUsd, 0);
 });
+
+test('analyzeSeries: a SOL-only wallet is all SOL and needs no perp', () => {
+  const r = rng(9), n = 541;
+  const solR = Array.from({ length: n - 1 }, () => gauss(r) * 0.02);
+  const res = analyzeSeries({ assets: [], sol: pricesFrom(solR, 100), solDirect: 5000, solPrice: 100 });
+  assert.ok(Math.abs(res.justSol - 1) < 1e-9);
+  assert.ok(Math.abs(res.hedge.targetUsd - 5000) < 1e-6);
+  assert.equal(res.hedge.swapUsd, 5000 - 2);
+  assert.ok(res.hedge.perpUsd <= 2 + 1e-9);
+  assert.ok(Math.abs(res.maxRemovable - 1) < 1e-6);
+});
+
+test('onGrid seeds a quiet first bar with the last close before the window', () => {
+  const { px, gaps } = onGrid([10, 11, 12], [[5, 1.5], [11, 2]]);
+  assert.deepEqual(px, [1.5, 2, 2]);
+  assert.equal(gaps, 2);
+});
