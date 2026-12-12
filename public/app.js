@@ -24,6 +24,7 @@ async function boot() {
     const b = ev.target.closest('button[data-w]');
     if (b) go(b.dataset.w);
   });
+  document.querySelector('.preview')?.addEventListener('click', (ev) => go(ev.currentTarget.dataset.w));
   $('#form').addEventListener('submit', (ev) => { ev.preventDefault(); go($('#wallet').value.trim()); });
   const w = new URLSearchParams(location.search).get('w');
   if (w) go(w, { push: false });
@@ -141,6 +142,8 @@ function render(r, ex) {
 
   $('#live')?.addEventListener('click', () => go(r.wallet, { push: false, live: true }));
   $('#copy')?.addEventListener('click', async (ev) => { await navigator.clipboard.writeText(location.origin + '/?w=' + r.wallet); ev.target.textContent = 'Copied'; });
+  el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal');
+  countUp(el.querySelector('.headline .big'));
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -223,3 +226,16 @@ function ungradedHtml(r) {
 
 window.addEventListener('popstate', () => { const w = new URLSearchParams(location.search).get('w'); if (w) go(w, { push: false }); });
 boot();
+
+function countUp(node) {
+  if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const m = node.textContent.match(/^(\d+)%$/);
+  if (!m) return;
+  const end = +m[1], t0 = performance.now(), dur = 600;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = Math.round(end * e) + '%';
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
