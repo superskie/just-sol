@@ -8,7 +8,7 @@ const KEY = readFileSync(process.env.ENV_FILE || '.env', 'utf8').match(/COINGECK
 // Public wallets found through CoinGecko's top-holders endpoint. Titles describe the holdings, not the owner.
 const EXAMPLES = [
   { wallet: '28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV', title: 'SOL plus Fartcoin', note: 'A public wallet that holds SOL next to its memecoins, so the hedge can be a plain swap.' },
-  { wallet: 'AgnaNYcNXDL5Kzjptxb4tLF4NRs1GunRh2SdVCdLST3T', title: 'Political memes, no SOL', note: 'A public wallet of TRUMP, MELANIA, ZEREBRO and friends with almost no SOL.' },
+  { wallet: 'AgnaNYcNXDL5Kzjptxb4tLF4NRs1GunRh2SdVCdLST3T', title: 'Political memes, little SOL', note: 'A public wallet of TRUMP, MELANIA, ZEREBRO and friends with a little SOL.' },
   { wallet: '9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4', title: 'AI-agent coins', note: 'A public wallet spread over AI-agent memecoins.' },
   { wallet: 'GRWqbdwRLEyUKJKJfvfYUjxQDcaowTLu3ASBXznB4VKd', title: 'A $50k WEN bag', note: 'A public mid-size wallet, mostly WEN.' },
   { wallet: '95NeynbGtEjMcaLo8igg75przKhACdGgwq38R98mRS6y', title: 'One-coin BIRB whale', note: 'A public wallet that holds almost only BIRB.' },
