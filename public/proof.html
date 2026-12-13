@@ -7,33 +7,46 @@
 <meta name="description" content="Census of Solana memecoins against SOL and a calibration test of the hedge grade on random wallets, CoinGecko onchain data.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Figtree:wght@400..900&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/solly.webp" alt="" width="40" height="39"><span>Just SOL?</span></a>
+  <a class="brand" href="/"><img src="/solly.webp" alt="" width="44" height="44"><span>Just SOL?</span></a>
   <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a></nav>
 </header>
 <main class="prose">
+  <div class="proofhero">
+  <div>
+  <div class="eyebrow"><span class="pulse"></span>Census + calibration study</div>
   <h1>Proof</h1>
   <p class="lede">Two questions decide whether this tool is honest: how much do Solana memecoins really move with SOL, and does the grade the app shows predict what a SOL hedge removes in the weeks after it? Both are answered below from CoinGecko onchain data, with the method and its limits.</p>
+  </div>
+  <img class="mascot" src="/solly.webp" alt="Solly the dog holding a magnifier" width="300" height="300">
+  </div>
 
-  <h2>1. Census: Solana memecoins against SOL</h2>
+  <section class="sheet">
+  <h2><span class="num">1</span>Census: Solana memecoins against SOL</h2>
   <div id="census-kpis" class="kpis"></div>
   <p class="muted" id="census-note"></p>
-  <div class="card"><table class="data" id="census"><thead><tr><th>Coin</th><th>Market cap</th><th>Perp on Hyperliquid</th><th>Moves with SOL (R²)</th><th>Beta</th></tr></thead><tbody></tbody></table></div>
+  <div class="tablewrap"><table class="data" id="census"><thead><tr><th>Coin</th><th>Market cap</th><th>Perp on Hyperliquid</th><th>Moves with SOL (R²)</th><th>Beta</th></tr></thead><tbody></tbody></table></div>
 
-  <h2>2. Calibration: does the grade predict the next 30 days?</h2>
+  </section>
+
+  <section class="sheet">
+  <h2><span class="num">2</span>Calibration: does the grade predict the next 30 days?</h2>
   <p id="cal-method"></p>
-  <div class="card"><table class="data" id="cal"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
+  <div class="tablewrap"><table class="data" id="cal"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
   <p id="cal-read"></p>
   <h3>Wallets with no SOL of their own</h3>
   <p class="muted">Half the random wallets also hold SOL, which makes their link to SOL stronger by construction. The same table for memecoin-only wallets:</p>
-  <div class="card"><table class="data" id="cal-nosol"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
+  <div class="tablewrap"><table class="data" id="cal-nosol"><thead><tr><th>Grade at the cutoff</th><th>Wallets</th><th>Median removed, next 30 days</th><th>1 in 4 got under</th><th>Made it worse</th></tr></thead><tbody></tbody></table></div>
   <p class="muted" id="cal-caveats"></p>
 
-  <h2>3. How the app measures a wallet</h2>
+  </section>
+
+  <section class="sheet">
+  <h2><span class="num">3</span>How the app measures a wallet</h2>
   <ol>
     <li><b>Holdings.</b> Native SOL and every SPL and Token-2022 balance from Solana RPC. Staked SOL (mSOL, JitoSOL, bSOL, JupSOL, INF) counts as SOL. Stablecoins are cash and stay out of the math.</li>
     <li><b>Prices and history.</b> CoinGecko onchain API: token info and USD prices, the deepest pool of each coin, then 4-hour OHLCV candles from that pool. Tokens with under $1k traded in 24h are treated as spam or airdrops: their quoted price is not trusted and they stay out of the totals. Tokens with under $20k of pool liquidity are not graded and count as 100% unhedged. Of the rest, the top 10 coins by value are graded. A coin is left ungraded (and counted as 100% unhedged) if its deepest pool had no trade in 24h, it has under 60 days of candles, or more than 35% of its 4-hour bars had no trade. Wallets with more than 240 tokens are priced on the first 240.</li>
@@ -44,7 +57,10 @@
     <li><b>Worst and best week.</b> Every 7-day stretch after the first 30 days, today's holdings, hedge sized on the 30 days before that stretch.</li>
   </ol>
 
-  <h2>4. Limits</h2>
+  </section>
+
+  <section class="sheet">
+  <h2><span class="num">4</span>Limits</h2>
   <ul>
     <li><b>Survivorship.</b> Only coins alive and listed today are in the census and the random wallets. Coins that died or rugged are missing, and a SOL short never protects against those.</li>
     <li><b>One market regime.</b> The data covers the last few months. Memecoins tend to move with SOL more in sell-offs and less in meme manias.</li>
@@ -52,7 +68,8 @@
     <li><b>Today's weights.</b> The replay assumes you held today's mix all along.</li>
     <li><b>Not advice.</b> The app reads data and builds an unsigned swap only when you ask for one.</li>
   </ul>
-  <p class="muted" id="generated"></p>
+  </section>
+  <p class="generated" id="generated"></p>
 </main>
 <footer><p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> onchain API. SOL perp list and funding from Hyperliquid.</p></footer>
 <script type="module">
