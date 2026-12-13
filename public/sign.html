@@ -39,7 +39,7 @@
     <div class="amt"><input id="usd" type="number" min="1" max="25000" step="1" inputmode="decimal" aria-label="USD of SOL to swap"><span>USD of SOL</span></div>
     <div class="row">
       <button class="btn" id="go" type="button">Connect wallet and sign</button>
-      <a class="btn ghost" id="dial" target="_blank" rel="noopener">Open in dial.to</a>
+      <a class="btn ghost" href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noopener">Or swap on Jupiter</a>
     </div>
     <div class="msg" id="msg" hidden></div>
     <p class="meta">Works with Phantom, Solflare or Backpack in this browser. The page asks our Action endpoint for an unsigned Jupiter swap built for your address; your wallet shows it and nothing is sent unless you approve. Action URL: <code id="aurl"></code></p>
@@ -53,7 +53,6 @@ usdIn.value = Math.min(25000, Math.max(1, Math.round(Number(qs.get('usd')) || 5)
 const actionUrl = () => `${location.origin}/api/actions/hedge?usd=${Math.round(Number(usdIn.value) || 0)}`;
 const refresh = () => {
   $('aurl').textContent = actionUrl();
-  $('dial').href = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl())}`;
 };
 refresh(); usdIn.addEventListener('input', refresh);
 
@@ -63,7 +62,7 @@ const wallet = () => window.phantom?.solana || window.solflare || window.backpac
 
 $('go').addEventListener('click', async () => {
   const w = wallet();
-  if (!w) { say('No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or use "Open in dial.to".', 'bad'); return; }
+  if (!w) { say('No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or swap on Jupiter directly.', 'bad'); return; }
   const btn = $('go'); btn.disabled = true;
   try {
     say('Connecting your wallet...');
