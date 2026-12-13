@@ -75,8 +75,7 @@ function render(r, ex) {
   el.innerHTML = `
   <div class="ticket grade-${g.band.key}">
     <div class="ticket-top">
-      <div class="wallethead"><span class="mono">${short(r.wallet)}</span> <a href="https://solscan.io/account/${r.wallet}" target="_blank" rel="noopener">Solscan</a></div>
-      <span class="stamp">${esc(g.band.label)}</span>
+      <div class="wallethead"><span class="mono">${esc(short(r.wallet))}</span> <a href="https://solscan.io/account/${encodeURIComponent(r.wallet)}" target="_blank" rel="noopener">Solscan</a></div>
     </div>
     <div class="headline">
       <div class="bignum">
@@ -92,7 +91,7 @@ function render(r, ex) {
       <div><b>${usd(r.total)}</b><span>graded</span></div>
     </div>
     <div class="ticket-notes">
-      <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}): ${usd(r.total)} graded${coverageText(r)}.</p>
+      <p>Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}).${coverageText(r) ? ` The graded value covers${coverageText(r).slice(1)}.` : ''}</p>
       <p class="muted">${pct(r.justSol)} is the share of the variance SOL explains. Over the whole 90 days, a SOL hedge sized with hindsight would have shrunk the swings by about ${pct(r.maxRemovable)}; single weeks land above or below that, as the grade below shows.</p>
       ${exNote}
     </div>
