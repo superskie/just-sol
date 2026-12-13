@@ -79,6 +79,7 @@ The key stays on the server (Pages Function secret). Each result lists the CoinG
 
 - **Wallet reads**: native SOL, SPL and Token-2022 balances through Solana RPC (`getBalance`, `getTokenAccountsByOwner`). Staked SOL tokens count as SOL.
 - **Solana Action**: `GET /api/actions/hedge?usd=N` describes the action, `POST` returns an unsigned Jupiter swap transaction (SOL to USDC) for the visitor's account; `/actions.json` makes it discoverable. The page signs it on its own `/sign` page (Phantom, Solflare, Backpack; the signing library is served from the site). Nothing is signed or sent by the server. `npm run simulate` builds the transaction and simulates it on mainnet (last run on 13 Dec 2026: no error, about 75k compute units).
+- **Tested on mainnet (13 Dec 2026)**: the live Action (`POST /api/actions/hedge?usd=6.5`) returned a swap of 0.1130 SOL into at least 6.47 USDC; signed and sent, it landed with no error and delivered 6.50 USDC: [`2PTMGS…fdrJF` on Solscan](https://solscan.io/tx/2PTMGSrESwwZfv2CaaiDVqMsPHHwRPaLrkWzrJnomqxuY24g23rGkSQ4pHTaHGBitAiwBMm6EDE9ucZX18VfdrJF).
 - **Onchain market data**: all prices come from Solana DEX pools (through CoinGecko), which is what makes coins with no CEX listing or perp measurable.
 
 ## Method and limits
