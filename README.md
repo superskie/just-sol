@@ -73,7 +73,7 @@ All market data comes from the CoinGecko onchain API (`pro-api.coingecko.com/api
 | `/networks/solana/tokens/{address}/top_holders` | Finding the public example wallets |
 | `/coins/markets?category=solana-meme-coins`, `/coins/{id}` | The census and calibration universe (Solana memecoins and their mints) |
 
-The key stays on the server (Pages Function secret). Each result lists the request URLs behind it.
+The key stays on the server (Pages Function secret). Each result lists the CoinGecko request URLs behind it (the wallet reads and the other APIs are named, not linked, so no RPC key leaks).
 
 ## How Solana is used
 

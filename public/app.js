@@ -32,8 +32,12 @@ async function boot() {
   if (w) go(w, { push: false });
 }
 
+// Only the latest request may render: a slow live result must not overwrite a later click.
+let RUN = 0;
+
 async function go(wallet, { push = true, live = false } = {}) {
   if (!wallet) return;
+  const run = ++RUN;
   $('#wallet').value = wallet;
   if (push) history.pushState(null, '', '?w=' + wallet);
   const ex = EXAMPLES.find((e) => e.wallet === wallet);
@@ -41,6 +45,7 @@ async function go(wallet, { push = true, live = false } = {}) {
   $('#result').hidden = true;
   if (ex && !live) {
     const r = await fetch(`/data/examples/${wallet}.json`).then((x) => x.json()).catch(() => null);
+    if (run !== RUN) return;
     if (r) { render(r, ex); return; }
   }
   status.hidden = false;
@@ -51,10 +56,13 @@ async function go(wallet, { push = true, live = false } = {}) {
   try {
     let res = await fetch('/api/analyze?wallet=' + encodeURIComponent(wallet));
     if (res.status >= 500) { await new Promise((ok) => setTimeout(ok, 2500)); res = await fetch('/api/analyze?wallet=' + encodeURIComponent(wallet)); }
-    const r = await res.json();
+    const r = await res.json().catch(() => null); // an HTML error page from the host is not JSON
+    if (run !== RUN) return;
+    if (!r) throw new Error(`The server is busy right now (error ${res.status}). Try again in a minute.`);
     if (!res.ok || r.error) throw new Error(r.error || 'Request failed');
     render(r, ex);
   } catch (e) {
+    if (run !== RUN) return;
     status.className = 'status error';
     status.innerHTML = `<img class="sniff" src="/solly-sad.webp" alt="" width="58" height="72"><div>${esc(e.message)}</div>`;
   }
@@ -210,7 +218,7 @@ function moveHtml(r) {
     const CAP = 25000, one = Math.min(Math.round(h.swapUsd), CAP), n = Math.ceil(h.swapUsd / CAP);
     const actionUrl = `${location.origin}/api/actions/hedge?usd=${one}`;
     parts.push(`<div class="step swapstep"><img class="money" src="/solly-money.webp" alt="" width="150" height="147"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
-      <div class="actions"><a class="btn" href="/sign?usd=${one}" target="_blank" rel="noopener">${n > 4 ? `Swap ${usd(one)} now` : n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><a class="btn ghost" href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noopener">Or swap on Jupiter</a><code class="mono small">${esc(actionUrl)}</code></div>
+      <div class="actions"><a class="btn" href="/sign?usd=${one}&w=${encodeURIComponent(r.wallet)}" target="_blank" rel="noopener">${n > 4 ? `Swap ${usd(one)} now` : n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><a class="btn ghost" href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noopener">Or swap on Jupiter</a><code class="mono small">${esc(actionUrl)}</code></div>
       <p class="muted">A Solana Action: the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.${n > 4 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so a hedge this size takes many swaps. Go in steps: swap, re-run the check, swap again (the amount is editable on the sign page).` : n > 1 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so this hedge is ${n} swaps of up to ${usd(CAP)}; re-run the check between swaps.` : ''}</p></div>`);
   }
   const perp = showSwap ? h.perpUsd : h.targetUsd;

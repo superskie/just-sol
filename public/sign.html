@@ -36,6 +36,7 @@
     <div class="label">Solana Action</div>
     <h1>Cut your SOL exposure</h1>
     <p id="desc">Swap SOL into USDC through Jupiter. Your memecoins stay untouched. One swap is capped at $25,000.</p>
+    <p class="meta" id="sizedfor" hidden></p>
     <div class="amt"><input id="usd" type="number" min="1" max="25000" step="1" inputmode="decimal" aria-label="USD of SOL to swap"><span>USD of SOL</span></div>
     <div class="row">
       <button class="btn" id="go" type="button">Connect wallet and sign</button>
@@ -55,6 +56,11 @@ const refresh = () => {
   $('aurl').textContent = actionUrl();
 };
 refresh(); usdIn.addEventListener('input', refresh);
+// The wallet the hedge was sized for (from the result page). Signing with a different wallet spends that wallet's own SOL.
+const sizedFor = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(qs.get('w') || '') ? qs.get('w') : null;
+const shortAddr = (a) => a.slice(0, 4) + '...' + a.slice(-4);
+if (sizedFor) { $('sizedfor').hidden = false; $('sizedfor').textContent = `Sized for wallet ${shortAddr(sizedFor)}. Connect that wallet to swap its SOL.`; }
+let mismatchOk = null; // account the user confirmed despite the mismatch
 
 const say = (text, kind = '') => { const m = $('msg'); m.hidden = false; m.className = 'msg ' + kind; m.innerHTML = text; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -78,6 +84,12 @@ $('go').addEventListener('click', async () => {
     say('Connecting your wallet...');
     const res = await w.connect();
     const account = (res?.publicKey || w.publicKey).toString();
+    if (sizedFor && account !== sizedFor && mismatchOk !== account) {
+      mismatchOk = account;
+      btn.textContent = 'Swap from this wallet anyway';
+      say(`This swap was sized for wallet <code>${esc(shortAddr(sizedFor))}</code>, but the connected wallet is <code>${esc(shortAddr(account))}</code>. Going on swaps <b>this</b> wallet's own SOL (up to the amount above, keeping 0.02 SOL). Lower the amount if you only want a test, or click again to go on.`, 'bad');
+      return;
+    }
     say('Building the swap for ' + esc(account.slice(0, 4) + '...' + account.slice(-4)) + '...');
     const r = await fetch(actionUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ account }) });
     const d = await r.json().catch(() => ({}));
@@ -88,7 +100,7 @@ $('go').addEventListener('click', async () => {
     const tx = VersionedTransaction.deserialize(bytes);
     const out = await w.signAndSendTransaction(tx);
     const sig = out?.signature || out;
-    say(`Sent. <a href="https://solscan.io/tx/${encodeURIComponent(sig)}" target="_blank" rel="noopener">View it on Solscan</a><br><code>${esc(sig)}</code>`, 'ok');
+    say(`Submitted. <a href="https://solscan.io/tx/${encodeURIComponent(sig)}" target="_blank" rel="noopener">Check Solscan</a> to confirm it landed.<br><code>${esc(sig)}</code>`, 'ok');
   } catch (e) {
     say(esc(e?.message || 'Cancelled.'), 'bad');
   } finally { btn.disabled = false; }
