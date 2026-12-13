@@ -1,5 +1,5 @@
 # Remove the flat sticker background (flood fill from the edges) and export webp + full png.
-import sys
+import sys, tempfile, os
 from PIL import Image, ImageDraw, ImageFilter
 src, name = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert("RGB"); w, h = im.size
@@ -14,5 +14,5 @@ a = a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 out = im.convert("RGBA"); out.putalpha(a); out = out.crop(out.getbbox())
 out.save(f"brand/{name}.png")
 s = out.copy(); s.thumbnail((640,640)); s.save(f"public/{name}.webp", quality=88, method=6)
-bg = Image.new("RGBA", s.size, (226,58,30,255)); bg.alpha_composite(s); bg.convert("RGB").save(f"/home/ubuntu/.hermes/cache/scratch/{name}_check.jpg")
+bg = Image.new("RGBA", s.size, (226,58,30,255)); bg.alpha_composite(s); bg.convert("RGB").save(os.path.join(tempfile.gettempdir(), f"{name}_check.jpg"))
 print(name, out.size)
