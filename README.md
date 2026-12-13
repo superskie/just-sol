@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="Just SOL? Your bag is just SOL in a costume." width="100%"></p>
+
 # Just SOL?
 
 **Paste a Solana wallet. See how much of its swings is just SOL, what a SOL hedge would have removed in weeks it never saw, and the one move that takes that part out.**
@@ -6,7 +8,7 @@ Most Solana memecoins have no perp, so holders who want less risk have one tool:
 
 Start with the "SOL plus Fartcoin" example: it shows the full flow, including the swap you can sign.
 
-Live app: `<add the Cloudflare Pages URL>` · Proof page: `/proof` · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
+Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proof](https://just-sol.pages.dev/proof) · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
 
 | Landing | Result |
 |---|---|
@@ -30,7 +32,7 @@ Live app: `<add the Cloudflare Pages URL>` · Proof page: `/proof` · Track: Ana
 Needs Node 20 or newer, no dependencies.
 
 ```bash
-git clone <this repo> && cd just-sol
+git clone https://github.com/superskie/just-sol && cd just-sol
 cp .env.example .env          # then put your CoinGecko key in .env
 npm start                     # http://127.0.0.1:8788
 npm test                      # unit tests for the statistics and the analysis
@@ -51,7 +53,7 @@ npx wrangler pages secret put COINGECKO_API_KEY --project-name just-sol
 npm run deploy
 ```
 
-Also set `SOLANA_RPC_URL` as a secret (any mainnet RPC with a free key, e.g. Helius or QuickNode): public RPCs often refuse requests from Cloudflare.
+Also set `SOLANA_RPC_URL` as a secret (any mainnet RPC URL with a free key, e.g. Helius or QuickNode; a bare Helius API key works too): public RPCs often refuse requests from Cloudflare.
 
 The "Open the swap in your wallet" button goes through dial.to, which needs the Action on a public HTTPS URL, so it works on the deployed site, not on 127.0.0.1.
 
@@ -79,11 +81,15 @@ The key stays on the server (Pages Function secret). Each result lists the reque
 
 ## Method and limits
 
-The [Proof page](public/proof.html) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed over the next 30 days, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 20%), and under 1% of wallets got worse. Memecoin-only wallets get less from the hedge (Partly 36%, Barely 27%, Hardly 19%), and few of them reach Mostly SOL. The random wallets share coins and overlapping windows, so they are far from independent tests. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
+The [Proof page](https://just-sol.pages.dev/proof) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed over the next 30 days, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 20%), and under 1% of wallets got worse. Memecoin-only wallets get less from the hedge (Partly 36%, Barely 27%, Hardly 19%), and few of them reach Mostly SOL. The random wallets share coins and overlapping windows, so they are far from independent tests. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
 
 Other data: SOL perp funding and the perp list from the Hyperliquid info API; swap quotes and transactions from the Jupiter API.
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api).
+
+## Credits
+
+Mascot Solly: original art generated for this project with Grok Imagine, cut out and animated here.
 
 ## License
 
