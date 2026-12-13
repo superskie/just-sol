@@ -22,7 +22,7 @@ Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proo
 - **Real bets**: ten coins that all follow SOL closely count as about one bet.
 - **Hedge grade** (Mostly / Partly / Barely / Hardly SOL): walk-forward test, hedge fitted on 30 days and measured on the next 7 days it never saw, rolled weekly. The grade uses the weaker quarter of those weeks, and the page shows what wallets with the same grade got over the next 30 days in the calibration study.
 - **Where the SOL sits**: SOL held directly versus SOL exposure hidden inside the coins (value times 30-day beta). The hedge size uses the same 30-day fit the grade tests.
-- **The move**: the hedge size. If the wallet holds SOL, a SOL to USDC swap through Jupiter, offered as a Solana Action (Blink) that your wallet signs. The rest would need a SOL perp short, which the app sizes but never places.
+- **The move**: the hedge size. If the wallet holds SOL, a SOL to USDC swap through Jupiter, offered as a Solana Action that your wallet signs. The rest would need a SOL perp short, which the app sizes but never places.
 - **Worst and best week** in dollars, unhedged versus hedged (hedge sized on the 30 days before that week), so the upside you give up is on the page too.
 - **Coin by coin**: value, R² and beta to SOL, share of the wallet's risk, and a flag on coins a SOL hedge does nothing for.
 - **Sources**: every CoinGecko call behind the numbers (key removed).
@@ -55,7 +55,9 @@ npm run deploy
 
 Also set `SOLANA_RPC_URL` as a secret (any mainnet RPC URL with a free key, e.g. Helius or QuickNode; a bare Helius API key works too): public RPCs often refuse requests from Cloudflare.
 
-The "Open the swap in your wallet" button goes through dial.to, which needs the Action on a public HTTPS URL, so it works on the deployed site, not on 127.0.0.1.
+The "Open the swap in your wallet" button opens the app's own signing page (`/sign`: Phantom, Solflare or Backpack), which also works locally. The secondary "Or swap on Jupiter" button opens jup.ag for a manual swap.
+
+To check the swap without signing anything: `npm run simulate -- <wallet> [usd]` builds the same transaction the Action returns for that wallet and runs `simulateTransaction` on mainnet (no keys needed).
 
 `public/` is the static site; `functions/` holds the API (`/api/analyze`), the Solana Action (`/api/actions/hedge`) and `/actions.json`. The local server (`server.mjs`) runs the same handlers from `lib/handlers.mjs`.
 
@@ -76,7 +78,7 @@ The key stays on the server (Pages Function secret). Each result lists the reque
 ## How Solana is used
 
 - **Wallet reads**: native SOL, SPL and Token-2022 balances through Solana RPC (`getBalance`, `getTokenAccountsByOwner`). Staked SOL tokens count as SOL.
-- **Solana Action (Blink)**: `GET /api/actions/hedge?usd=N` describes the action, `POST` returns an unsigned Jupiter swap transaction (SOL to USDC) for the visitor's account; `/actions.json` makes it discoverable, and the page opens it through dial.to. Nothing is signed or sent by the server. Verified by simulating the returned transaction on mainnet (`simulateTransaction`, no error).
+- **Solana Action**: `GET /api/actions/hedge?usd=N` describes the action, `POST` returns an unsigned Jupiter swap transaction (SOL to USDC) for the visitor's account; `/actions.json` makes it discoverable. The page signs it on its own `/sign` page (Phantom, Solflare, Backpack; the signing library is served from the site). Nothing is signed or sent by the server. `npm run simulate` builds the transaction and simulates it on mainnet (last run on 13 Dec 2026: no error, about 75k compute units).
 - **Onchain market data**: all prices come from Solana DEX pools (through CoinGecko), which is what makes coins with no CEX listing or perp measurable.
 
 ## Method and limits

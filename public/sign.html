@@ -58,7 +58,17 @@ refresh(); usdIn.addEventListener('input', refresh);
 
 const say = (text, kind = '') => { const m = $('msg'); m.hidden = false; m.className = 'msg ' + kind; m.innerHTML = text; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const wallet = () => window.phantom?.solana || window.solflare || window.backpack || window.solana || null;
+// First injected provider that can connect (Backpack has used both window.backpack and window.backpack.solana).
+const wallet = () => [window.phantom?.solana, window.solflare, window.backpack?.solana, window.backpack, window.solana].find((w) => w && typeof w.connect === 'function') || null;
+// Signing library served from this site (no third-party CDN at signing time); starts loading with the page.
+const web3 = new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = '/vendor/solana-web3-1.98.0.min.js';
+  s.onload = () => (window.solanaWeb3 ? ok(window.solanaWeb3) : no(new Error('Could not load the signing library, reload the page.')));
+  s.onerror = () => no(new Error('Could not load the signing library, reload the page.'));
+  document.head.appendChild(s);
+});
+web3.catch(() => {});
 
 $('go').addEventListener('click', async () => {
   const w = wallet();
@@ -73,7 +83,7 @@ $('go').addEventListener('click', async () => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.transaction) throw new Error(d.message || 'Could not build the swap.');
     say(esc(d.message) + '<br>Approve it in your wallet.');
-    const { VersionedTransaction } = await import('https://esm.sh/@solana/web3.js@1.98.0?bundle');
+    const { VersionedTransaction } = await web3;
     const bytes = Uint8Array.from(atob(d.transaction), (c) => c.charCodeAt(0));
     const tx = VersionedTransaction.deserialize(bytes);
     const out = await w.signAndSendTransaction(tx);

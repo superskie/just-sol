@@ -60,6 +60,9 @@ async function go(wallet, { push = true, live = false } = {}) {
   }
 }
 
+// Below this share of graded value the page shows no grade: a grade would describe the leftovers (e.g. dust SOL).
+const MIN_COVERAGE = 0.3;
+
 function bandStats(key) { return PROOF?.bands?.find((b) => b.key === key); }
 
 function render(r, ex) {
@@ -68,6 +71,10 @@ function render(r, ex) {
   el.hidden = false;
   if (r.empty) {
     el.innerHTML = `<div class="card emptycard"><img class="hmascot sm" src="/solly-sad.webp" alt="" width="120" height="150"><div class="label">Empty bowl</div><h2>Nothing to measure here</h2><p>This wallet holds no SOL and no coin we could grade (needs a CoinGecko price, a pool with at least $20k liquidity and 60 days of candles). Stablecoins: ${usd(r.stableUsd)}.</p>${ungradedHtml(r)}</div>`;
+    return;
+  }
+  if (r.coverage < MIN_COVERAGE) {
+    el.innerHTML = `<div class="card emptycard"><img class="hmascot sm" src="/solly-sad.webp" alt="" width="120" height="150"><div class="label">Too little to grade</div><h2>Most of this wallet cannot be measured</h2><p>Only ${pct(r.coverage)} of its value (${usd(r.total)} of ${usd(r.total + r.ungradedUsd)}) passed the checks (a CoinGecko price, a pool with at least $20k liquidity, 60 days of candles), so a grade would describe the leftovers, not the wallet.</p>${ungradedHtml(r)}</div>`;
     return;
   }
   const g = r.grade, bs = bandStats(g.band.key);
@@ -97,7 +104,7 @@ function render(r, ex) {
     </div>
     <div class="ticket-notes">
       <p>Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}).${coverageText(r) ? ` The graded value covers${coverageText(r).slice(1)}.` : ''}</p>
-      <p class="muted">${pct(r.justSol)} is the share of the variance SOL explains. Over the whole 90 days, a SOL hedge sized with hindsight would have shrunk the swings by about ${pct(r.maxRemovable)}; single weeks land above or below that, as the grade below shows.</p>
+      <p class="muted">${pct(r.justSol)} is the share of the variance SOL explains. Over the whole ${r.window.days} days, a SOL hedge sized with hindsight would have shrunk the swings by about ${pct(r.maxRemovable)}; single weeks land above or below that, as the grade below shows.</p>
       ${exNote}
     </div>
   </div>
@@ -114,7 +121,7 @@ function render(r, ex) {
     <div class="card where rv">
       <div class="label">Where the SOL sits</div>
       <div class="stack">${stackBar(r.justSol, direct, Math.max(0, hidden))}</div>
-      ${g.band.key === 'none' ? `<p>${direct >= 1 ? `You hold <b>${usd(direct)}</b> of SOL directly. ` : ''}Your coins' link to SOL is too weak and noisy to size a hedge from.</p>` : `<p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its 30-day beta to SOL).</p>`}
+      ${g.band.key === 'none' ? `<p>${direct >= 1 ? `You hold <b>${usd(direct)}</b> of SOL directly. ` : ''}Your coins' link to SOL is too weak and noisy to size a hedge from.</p>` : `<p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, ${hidden >= 0 ? `plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its 30-day beta to SOL)` : `while your coins lean slightly against SOL over the last 30 days, so they add none`}.</p>`}
       <p class="muted">The bar splits the wallet's swings: ${pct(r.justSol)} follow SOL, ${pct(1 - r.justSol)} come from the coins themselves (their own news, rugs, rotations), which no SOL hedge touches.</p>
     </div>
   </div>
@@ -202,10 +209,9 @@ function moveHtml(r) {
   if (showSwap) {
     const CAP = 25000, one = Math.min(Math.round(h.swapUsd), CAP), n = Math.ceil(h.swapUsd / CAP);
     const actionUrl = `${location.origin}/api/actions/hedge?usd=${one}`;
-    const blink = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl)}`;
     parts.push(`<div class="step swapstep"><img class="money" src="/solly-money.webp" alt="" width="150" height="147"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
-      <div class="actions"><a class="btn" href="/sign?usd=${one}" target="_blank" rel="noopener">${n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><a class="btn ghost" href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noopener">Or swap on Jupiter</a><code class="mono small">${esc(actionUrl)}</code></div>
-      <p class="muted">A Solana Action (Blink): the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.${n > 1 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so this hedge is ${n} swaps of up to ${usd(CAP)}; run the same link again for each.` : ''}</p></div>`);
+      <div class="actions"><a class="btn" href="/sign?usd=${one}" target="_blank" rel="noopener">${n > 4 ? `Swap ${usd(one)} now` : n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><a class="btn ghost" href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noopener">Or swap on Jupiter</a><code class="mono small">${esc(actionUrl)}</code></div>
+      <p class="muted">A Solana Action: the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.${n > 4 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so a hedge this size takes many swaps. Go in steps: swap, re-run the check, swap again (the amount is editable on the sign page).` : n > 1 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so this hedge is ${n} swaps of up to ${usd(CAP)}; re-run the check between swaps.` : ''}</p></div>`);
   }
   const perp = showSwap ? h.perpUsd : h.targetUsd;
   if (perp >= floor) {
@@ -243,7 +249,7 @@ function ungradedHtml(r) {
   const n = (r.ungradedCount ?? r.ungraded.length) - (r.spamCount || 0);
   const spam = r.spamCount ? ` Price not trusted: ${r.spamCount} token${r.spamCount === 1 ? '' : 's'}${r.spamUsd >= 1 ? ` (quoted at ${usd(r.spamUsd)})` : ''} with under $1k traded in 24h, usually spam or airdrops; left out of the totals.` : '';
   if (n <= 0) return spam ? `<p class="muted">${spam.trim()}</p>` : '';
-  return `<p class="muted">Not graded: ${n} holding${n === 1 ? '' : 's'} worth ${usd(r.ungradedUsd)} (counted as 100% unhedged). ${top.map((u) => `${esc(u.symbol)} (${u.value != null ? usd(u.value) : 'no price'}: ${esc(u.reason)})`).join('; ')}${n > top.length ? '; ...' : ''}.${r.stableUsd >= 1 ? ` Stablecoins: ${usd(r.stableUsd)}.` : ''}${spam}</p>`;
+  return `<p class="muted">Not graded: ${n} holding${n === 1 ? '' : 's'} worth ${usd(r.ungradedUsd)} (left out of every number above; no hedge is sized for them). ${top.map((u) => `${esc(u.symbol)} (${u.value != null ? usd(u.value) : 'no price'}: ${esc(u.reason)})`).join('; ')}${n > top.length ? '; ...' : ''}.${r.stableUsd >= 1 ? ` Stablecoins: ${usd(r.stableUsd)}.` : ''}${spam}</p>`;
 }
 
 window.addEventListener('popstate', () => { const w = new URLSearchParams(location.search).get('w'); if (w) go(w, { push: false }); });
