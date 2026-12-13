@@ -62,7 +62,7 @@ function render(r, ex) {
   const el = $('#result');
   el.hidden = false;
   if (r.empty) {
-    el.innerHTML = `<div class="card"><h2>Nothing to measure here</h2><p>This wallet holds no SOL and no coin we could grade (needs a CoinGecko price, a pool with at least $20k liquidity and 60 days of candles). Stablecoins: ${usd(r.stableUsd)}.</p>${ungradedHtml(r)}</div>`;
+    el.innerHTML = `<div class="card"><img class="hmascot sm" src="/solly-sad.webp" alt="" width="120" height="150"><h2>Nothing to measure here</h2><p>This wallet holds no SOL and no coin we could grade (needs a CoinGecko price, a pool with at least $20k liquidity and 60 days of candles). Stablecoins: ${usd(r.stableUsd)}.</p>${ungradedHtml(r)}</div>`;
     return;
   }
   const g = r.grade, bs = bandStats(g.band.key);
@@ -77,7 +77,7 @@ function render(r, ex) {
   ${exNote}
   <p class="verdict">${verdict(r)}</p>
   <div class="headline card">
-    <img class="hmascot" src="/mascot.svg" alt="" width="120" height="130">
+    <img class="hmascot" src="/${({ mostly: 'solly-shock', none: 'solly-sad' })[g.band.key] || 'solly'}.webp" alt="" width="160" height="156">
     <div class="big">${pct(r.justSol)}</div>
     <div><h2>of this wallet's swings are just SOL.</h2>
     <p>You hold <b>${r.positions} position${r.positions === 1 ? '' : 's'}</b>, but they move like <b>${r.effectiveBets.toFixed(1)} independent bet${r.effectiveBets < 1.5 ? '' : 's'}</b>. Measured on ${r.window.days} days of 4-hour candles (${day(r.window.from)} to ${day(r.window.to)}): ${usd(r.total)} graded${coverageText(r)}.</p>
@@ -182,7 +182,7 @@ function moveHtml(r) {
   if (showSwap) {
     const actionUrl = `${location.origin}/api/actions/hedge?usd=${Math.round(h.swapUsd)}`;
     const blink = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl)}`;
-    parts.push(`<div class="step"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
+    parts.push(`<div class="step swapstep"><img class="money" src="/solly-money.webp" alt="" width="150" height="147"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
       <div class="actions"><a class="btn" href="${blink}" target="_blank" rel="noopener">Open the swap in your wallet</a><code class="mono small">${esc(actionUrl)}</code></div>
       <p class="muted">A Solana Action (Blink): the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.${h.swapUsd > 1e5 ? ' For a swap this large, check the price impact in the quote and consider splitting it into smaller swaps.' : ''}</p></div>`);
   }
