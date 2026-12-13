@@ -13,6 +13,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 let EXAMPLES = [], PROOF = null;
+// Loading flavor lines (UI only; they rotate on a timer and do not report real progress).
+const QUIPS = ['Solly is sniffing the bag...', 'Asking CoinGecko for prices...', 'Finding the deepest pool of each coin...', 'Pulling 90 days of 4-hour candles...', 'Peeking under the costume...'];
 
 async function boot() {
   [EXAMPLES, PROOF] = await Promise.all([
@@ -43,7 +45,9 @@ async function go(wallet, { push = true, live = false } = {}) {
   }
   status.hidden = false;
   status.className = 'status';
-  status.innerHTML = `<img class="sniff" src="/solly.webp" alt="" width="72" height="72"><div class="spinner"></div><div>Reading the wallet, then about 20 CoinGecko calls: token prices, the deepest pool of each coin and 90 days of 4-hour candles. Usually 5 to 15 seconds.</div>`;
+  status.innerHTML = `<div class="sniffscene" aria-hidden="true"><div class="trail">${'<i></i>'.repeat(8)}</div><div class="walker"><img class="sniff" src="/solly.webp" alt="" width="72" height="72"></div></div><div class="statuscopy"><b class="quip">${QUIPS[0]}</b><div>Reading the wallet, then about 20 CoinGecko calls: token prices, the deepest pool of each coin and 90 days of 4-hour candles. Usually 5 to 15 seconds.</div><div class="loadbar"><i></i></div></div>`;
+  window.Motion?.scan(status);
+  window.Motion?.quips(status.querySelector('.quip'), QUIPS);
   try {
     const res = await fetch('/api/analyze?wallet=' + encodeURIComponent(wallet));
     const r = await res.json();
@@ -51,7 +55,7 @@ async function go(wallet, { push = true, live = false } = {}) {
     render(r, ex);
   } catch (e) {
     status.className = 'status error';
-    status.textContent = e.message;
+    status.innerHTML = `<img class="sniff" src="/solly-sad.webp" alt="" width="58" height="72"><div>${esc(e.message)}</div>`;
   }
 }
 
@@ -82,7 +86,7 @@ function render(r, ex) {
         <div class="big">${pct(r.justSol)}</div>
         <h2>of this wallet's swings are just SOL.</h2>
       </div>
-      <img class="hmascot" src="/${({ mostly: 'solly-shock', none: 'solly-sad' })[g.band.key] || 'solly'}.webp" alt="" width="240" height="234">
+      <div class="hm">${g.band.key === 'none' ? '<div class="raincloud" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' : ''}<img class="hmascot" src="/${({ mostly: 'solly-shock', none: 'solly-sad' })[g.band.key] || 'solly'}.webp" alt="" width="240" height="234"></div>
     </div>
     <p class="verdict">${verdict(r)}</p>
     <div class="facts">
@@ -98,7 +102,7 @@ function render(r, ex) {
   </div>
 
   <div class="grid2">
-    <div class="card grade grade-${g.band.key}">
+    <div class="card grade grade-${g.band.key} rv">
       <div class="label">Hedge grade</div>
       <div class="band">${esc(g.band.label)}</div>
       <p>In ${r.folds.length} test weeks the hedge never saw (sized on the 30 days before each), a SOL short removed <b>${pct(g.min)} to ${pct(g.max)}</b> of this wallet's swings. In the weaker quarter of weeks: <b>${pct(g.score)}</b>.</p>
@@ -106,7 +110,7 @@ function render(r, ex) {
       ${g.betaCv > 0.4 && g.band.key !== 'none' ? `<p class="warn">The SOL link of this wallet changed a lot from week to week (beta varied ${pct(g.betaCv)}), so treat the size below as rough.</p>` : ''}
       ${foldChart(r.folds)}
     </div>
-    <div class="card where">
+    <div class="card where rv">
       <div class="label">Where the SOL sits</div>
       <div class="stack">${stackBar(r.justSol, direct, Math.max(0, hidden))}</div>
       ${g.band.key === 'none' ? `<p>${direct >= 1 ? `You hold <b>${usd(direct)}</b> of SOL directly. ` : ''}Your coins' link to SOL is too weak and noisy to size a hedge from.</p>` : `<p>Your SOL exposure is <b>${usd(direct + Math.max(0, hidden))}</b>: <b>${usd(direct)}</b> of SOL you hold directly${direct ? '' : ' (none)'}, plus <b>${usd(hidden)}</b> hidden inside your coins (each coin's value times its 30-day beta to SOL).</p>`}
@@ -114,7 +118,7 @@ function render(r, ex) {
     </div>
   </div>
 
-  <div class="card move">
+  <div class="card move rv">
     <div class="label">The move</div>
     ${moveTitle(r)}
     ${g.band.key === 'none' ? '' : moveHtml(r)}
@@ -122,13 +126,13 @@ function render(r, ex) {
   </div>
 
   ${r.worst ? `<div class="grid2">
-    <div class="card week worst">
+    <div class="card week worst rv">
       <div class="label">Worst week in the window</div>
       <h3>${day(r.worst.from)} to ${day(r.worst.to)}</h3>
       <div class="replay"><div><span>Unhedged</span><b class="neg">${usd(r.worst.raw * r.total)}</b><small>${pct(r.worst.raw, 1)}</small></div><div><span>With the SOL hedge</span><b class="${r.worst.hedged < 0 ? 'neg' : 'pos'}">${usd(r.worst.hedged * r.total)}</b><small>${pct(r.worst.hedged, 1)}</small></div></div>
       <p class="muted">SOL moved ${pct(r.worst.solMove, 1)} that week. Hedge sized with the beta from the 30 days before (${r.worst.beta.toFixed(2)}), on today's holdings.</p>
     </div>
-    <div class="card week best">
+    <div class="card week best rv">
       <div class="label">Best week, the upside you give up</div>
       <h3>${day(r.best.from)} to ${day(r.best.to)}</h3>
       <div class="replay"><div><span>Unhedged</span><b class="pos">${usd(r.best.raw * r.total)}</b><small>${pct(r.best.raw, 1)}</small></div><div><span>With the SOL hedge</span><b class="${r.best.hedged < 0 ? 'neg' : 'pos'}">${usd(r.best.hedged * r.total)}</b><small>${pct(r.best.hedged, 1)}</small></div></div>
@@ -136,22 +140,22 @@ function render(r, ex) {
     </div>
   </div>` : ''}
 
-  <div class="card coincard">
+  <div class="card coincard rv">
     <div class="label">Coin by coin</div>
     <div class="tablewrap"><table class="coins"><thead><tr><th>Coin</th><th>Value</th><th title="How much of the coin's 4h moves SOL explains (R squared)">Moves with SOL</th><th title="Move of the coin per 1% SOL move">Beta</th><th title="Share of the wallet's total swings that comes from this coin">Share of risk</th></tr></thead>
-    <tbody>${r.holdings.map((h) => `<tr><td>${h.image ? `<img src="${esc(h.image)}" alt="" width="20" height="20" loading="lazy">` : '<span class="dot"></span>'}<span>${esc(h.symbol)}</span>${h.r2 < 0.1 && !h.isSol ? '<em class="tag">SOL hedge does not help</em>' : ''}</td><td>${usd(h.value)}</td><td>${meter(h.r2)}</td><td>${h.beta.toFixed(2)}</td><td>${pct(h.riskShare)}</td></tr>`).join('')}</tbody></table></div>
+    <tbody>${r.holdings.map((h, i) => `<tr style="--r:${i}"><td>${h.image ? `<img src="${esc(h.image)}" alt="" width="20" height="20" loading="lazy">` : '<span class="dot"></span>'}<span>${esc(h.symbol)}</span>${h.r2 < 0.1 && !h.isSol ? '<em class="tag">SOL hedge does not help</em>' : ''}</td><td>${usd(h.value)}</td><td>${meter(h.r2)}</td><td>${h.beta.toFixed(2)}</td><td>${pct(h.riskShare)}</td></tr>`).join('')}</tbody></table></div>
     ${weak.length ? `<p class="muted">${weak.map((h) => esc(h.symbol)).join(', ')} barely move${weak.length === 1 ? 's' : ''} with SOL: a SOL short does nothing for ${weak.length === 1 ? 'it' : 'them'}. Only a smaller position lowers that risk.</p>` : ''}
     ${ungradedHtml(r)}
   </div>
 
-  <div class="card share">
+  <div class="card share rv">
     <img src="/solly.webp" alt="" width="84" height="84">
     <div class="sharecopy"><b>${pct(r.justSol)} just SOL.</b><span>Show the timeline what is under the costume.</span></div>
     <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(location.origin + '/?w=' + r.wallet)}">Share on X</a>
     <button class="btn ghost" id="copy">Copy link</button>
   </div>
 
-  <details class="card sources"><summary>Every number comes from these calls (${r.sources.length})</summary>
+  <details class="card sources rv"><summary>Every number comes from these calls (${r.sources.length})</summary>
     <ul>${r.sources.map((s) => `<li><b>${esc(s.label)}</b> <code>${esc(s.url)}</code></li>`).join('')}</ul>
     <p class="muted">Data by CoinGecko (onchain API, Analyst plan). The key stays on the server; these are the request URLs without it. To replay one: <code>curl -H "x-cg-pro-api-key: YOUR_KEY" "&lt;url&gt;"</code></p>
   </details>`;
@@ -159,8 +163,8 @@ function render(r, ex) {
   $('#live')?.addEventListener('click', () => go(r.wallet, { push: false, live: true }));
   $('#copy')?.addEventListener('click', async (ev) => { await navigator.clipboard.writeText(location.origin + '/?w=' + r.wallet); ev.target.textContent = 'Copied'; });
   el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal');
-  countUp(el.querySelector('.headline .big'));
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (window.Motion) window.Motion.result(el, g.band.key); else countUp(el.querySelector('.headline .big'));
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
 function coverageText(r) {
@@ -217,7 +221,7 @@ function foldChart(folds) {
   const y0 = h - 16 - neg * scale;
   const bars = folds.map((f, i) => {
     const v = f.reduction, bh = Math.abs(v) * scale, y = v >= 0 ? y0 - bh : y0;
-    return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(1, bh)}" rx="2" class="${v >= 0 ? 'b-pos' : 'b-neg'}"><title>Week of ${day(f.from)}: ${pct(v)} removed</title></rect>`;
+    return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(1, bh)}" rx="2" class="${v >= 0 ? 'b-pos' : 'b-neg'}" style="--r:${i}"><title>Week of ${day(f.from)}: ${pct(v)} removed</title></rect>`;
   }).join('');
   return `<svg class="folds" viewBox="0 0 ${w} ${h}" role="img" aria-label="Share of swings removed in each test week"><line x1="0" x2="${w}" y1="${y0}" y2="${y0}" class="axis"/>${bars}<text x="0" y="${h - 2}" class="t">test weeks, oldest to newest: share of swings removed</text></svg>`;
 }

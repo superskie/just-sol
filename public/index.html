@@ -13,8 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Figtree:wght@400..900&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
+<script src="/motion.js" defer></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
 <header class="top">
   <a class="brand" href="/"><img src="/solly.webp" alt="" width="44" height="44"><span>Just SOL?</span></a>
   <nav><a href="/">Check a wallet</a><a href="/proof">Proof</a></nav>
@@ -24,8 +26,8 @@
   <section class="hero">
     <div class="hero-copy">
       <div class="eyebrow"><span class="pulse"></span>Live on Solana &middot; powered by CoinGecko</div>
-      <h1>Your bag is <span class="hl">just SOL</span> in a costume.</h1>
-      <p class="lede">Paste a wallet. Solly sniffs every coin, measures how much of its swings is really SOL, and shows the one move that takes that part out.</p>
+      <h1><span class="w" style="--i:0">Your</span> <span class="w" style="--i:1">bag</span> <span class="w" style="--i:2">is</span> <span class="hl">just SOL</span> <span class="w" style="--i:5">in</span> <span class="w" style="--i:6">a</span> <span class="w" style="--i:7">costume.</span></h1>
+      <p class="lede">Paste a wallet. Solly sniffs your top 10 coins, measures how much of its swings is really SOL, and shows the one move that takes that part out.</p>
       <form id="form" autocomplete="off">
         <input id="wallet" name="wallet" placeholder="Paste a Solana wallet address" spellcheck="false" aria-label="Solana wallet address">
         <button type="submit">Unmask it</button>
@@ -38,35 +40,47 @@
     </div>
     <div class="stage">
       <div class="burst" aria-hidden="true"></div>
-      <img class="mascot" src="/solly-mask.webp" alt="Solly the dog lifting a memecoin mask to reveal it is SOL underneath" width="560" height="606">
+      <span class="coin c1" aria-hidden="true"><span class="flip"><i class="cf">?</i><i class="cb"></i></span></span>
+      <span class="coin c2" aria-hidden="true"><span class="flip"><i class="cf">?</i><i class="cb"></i></span></span>
+      <span class="coin c3" aria-hidden="true"><span class="flip"><i class="cf">?</i><i class="cb"></i></span></span>
+      <div class="solly"><div class="solly-bob">
+        <img class="mascot" src="/solly-mask.webp" alt="Solly the dog lifting a memecoin mask to reveal it is SOL underneath" width="560" height="606">
+        <img class="marks" src="/solly-mask.webp" alt="" aria-hidden="true" width="560" height="606">
+      </div></div>
       <div class="sticker s1">90 days of 4h candles</div>
       <div class="sticker s2">tested out of sample</div>
       <span class="spark k1" aria-hidden="true">&#10022;</span><span class="spark k2" aria-hidden="true">&#10022;</span><span class="spark k3" aria-hidden="true">&#10022;</span>
     </div>
   </section>
 
-  <div class="ticker" aria-hidden="true"><div class="track">
-    <span>MEMECOIN? JUST SOL</span><i>&#10022;</i><span>HEDGE THE SOL PART</span><i>&#10022;</i><span>KEEP YOUR COINS</span><i>&#10022;</i><span>NO WALLET CONNECT</span><i>&#10022;</i><span>COINGECKO ONCHAIN DATA</span><i>&#10022;</i>
-    <span>MEMECOIN? JUST SOL</span><i>&#10022;</i><span>HEDGE THE SOL PART</span><i>&#10022;</i><span>KEEP YOUR COINS</span><i>&#10022;</i><span>NO WALLET CONNECT</span><i>&#10022;</i><span>COINGECKO ONCHAIN DATA</span><i>&#10022;</i>
-  </div></div>
+  <div class="tickers" aria-hidden="true">
+    <div class="ticker t2"><div class="track">
+      <span>90 DAYS OF 4H CANDLES</span><i>&#10022;</i><span>TESTED OUT OF SAMPLE</span><i>&#10022;</i><span>TOP 10 COINS GRADED</span><i>&#10022;</i><span>SPAM FILTERED</span><i>&#10022;</i><span>READ-ONLY</span><i>&#10022;</i>
+      <span>90 DAYS OF 4H CANDLES</span><i>&#10022;</i><span>TESTED OUT OF SAMPLE</span><i>&#10022;</i><span>TOP 10 COINS GRADED</span><i>&#10022;</i><span>SPAM FILTERED</span><i>&#10022;</i><span>READ-ONLY</span><i>&#10022;</i>
+    </div></div>
+    <div class="ticker"><div class="track">
+      <span>MEMECOIN? JUST SOL</span><i>&#10022;</i><span>HEDGE THE SOL PART</span><i>&#10022;</i><span>KEEP YOUR COINS</span><i>&#10022;</i><span>NO WALLET CONNECT</span><i>&#10022;</i><span>COINGECKO ONCHAIN DATA</span><i>&#10022;</i>
+      <span>MEMECOIN? JUST SOL</span><i>&#10022;</i><span>HEDGE THE SOL PART</span><i>&#10022;</i><span>KEEP YOUR COINS</span><i>&#10022;</i><span>NO WALLET CONNECT</span><i>&#10022;</i><span>COINGECKO ONCHAIN DATA</span><i>&#10022;</i>
+    </div></div>
+  </div>
 
   <section id="status" class="status" hidden></section>
   <section id="result" hidden></section>
 
   <section class="how" aria-label="How it works">
-    <div class="howcard h1c">
+    <div class="howcard h1c rv">
       <img src="/solly.webp" alt="" width="150" height="150" loading="lazy">
       <span class="num">1</span>
       <h3>Solly sniffs the bag</h3>
       <p>The top 10 coins in the wallet (spam filtered out), priced and matched to their deepest pool, with 90 days of 4-hour candles from CoinGecko.</p>
     </div>
-    <div class="howcard h2c">
+    <div class="howcard h2c rv">
       <img src="/solly-shock.webp" alt="" width="150" height="150" loading="lazy">
       <span class="num">2</span>
       <h3>The costume comes off</h3>
       <p>One number: the share of the wallet's swings that is just SOL. Plus a hedge grade tested on weeks it never saw.</p>
     </div>
-    <div class="howcard h3c">
+    <div class="howcard h3c rv">
       <img src="/solly-money.webp" alt="" width="150" height="150" loading="lazy">
       <span class="num">3</span>
       <h3>Take the SOL part out</h3>
