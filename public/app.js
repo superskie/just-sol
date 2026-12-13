@@ -204,7 +204,7 @@ function moveHtml(r) {
     const actionUrl = `${location.origin}/api/actions/hedge?usd=${one}`;
     const blink = `https://dial.to/?action=${encodeURIComponent('solana-action:' + actionUrl)}`;
     parts.push(`<div class="step swapstep"><img class="money" src="/solly-money.webp" alt="" width="150" height="147"><b>1. Swap ${usd(h.swapUsd)} of your SOL into USDC</b> (on Solana, through Jupiter; native SOL only, 0.02 SOL kept for fees). Same effect as a short of that size, with no funding, no margin and no liquidation. Your coins stay untouched.
-      <div class="actions"><a class="btn" href="${blink}" target="_blank" rel="noopener">${n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><code class="mono small">${esc(actionUrl)}</code></div>
+      <div class="actions"><a class="btn" href="/sign?usd=${one}" target="_blank" rel="noopener">${n > 1 ? `Swap ${usd(one)} now (1 of ${n})` : 'Open the swap in your wallet'}</a><a class="btn ghost" href="${blink}" target="_blank" rel="noopener">As a Blink (dial.to)</a><code class="mono small">${esc(actionUrl)}</code></div>
       <p class="muted">A Solana Action (Blink): the page builds an unsigned Jupiter swap, your wallet shows it, you sign or close it. Nothing is sent without your signature.${n > 1 ? ` One swap is capped at ${usd(CAP)} to keep price impact low, so this hedge is ${n} swaps of up to ${usd(CAP)}; run the same link again for each.` : ''}</p></div>`);
   }
   const perp = showSwap ? h.perpUsd : h.targetUsd;
