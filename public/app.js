@@ -89,7 +89,8 @@ function render(r, ex) {
   const hidden = r.exposure.hiddenSol, direct = r.solDirectUsd >= 1 ? r.solDirectUsd : 0;
   const coins = r.holdings.filter((h) => !h.isSol);
   const weak = coins.filter((h) => h.r2 < 0.1);
-  const shareText = `${pct(r.justSol)} of this Solana wallet's swings are just SOL. ${r.positions} positions, ${r.effectiveBets.toFixed(1)} real bets. Checked with Just SOL?`;
+  const betsLine = `${r.positions} position${r.positions === 1 ? '' : 's'}, ${r.effectiveBets.toFixed(1)} real bet${r.effectiveBets < 1.5 ? '' : 's'}`;
+  const shareText = `${betsLine}: ${pct(r.justSol)} of this Solana wallet's swings are just SOL. Checked with Just SOL?`;
   const exNote = ex ? `<p class="exnote">${esc(ex.note)} Snapshot from ${day(r.asOf)}. <button class="link" id="live">Re-run it live</button></p>` : `<p class="exnote">Live result, ${new Date(r.asOf).toUTCString().slice(5, 22)} UTC.</p>`;
 
   el.innerHTML = `
@@ -166,9 +167,13 @@ function render(r, ex) {
 
   <div class="card share rv">
     <img src="/solly.webp" alt="" width="84" height="84">
-    <div class="sharecopy"><b>${pct(r.justSol)} just SOL.</b><span>Show the timeline what is under the costume.</span></div>
+    <div class="sharecopy"><b>${betsLine}.</b><span>${pct(r.justSol)} just SOL. Show the timeline what is under the costume.</span></div>
     <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(location.origin + '/?w=' + r.wallet)}">Share on X</a>
     <button class="btn ghost" id="copy">Copy link</button>
+    <div class="sharecardrow">
+      <canvas id="sharecard" width="1200" height="675" role="img" aria-label="Share card: ${esc(betsLine)}, ${pct(r.justSol)} just SOL, graded ${esc(g.band.label)}"></canvas>
+      <div class="sharecardbtns"><button class="btn ghost" id="saveimg">Save image</button><button class="btn ghost" id="copyimg" hidden>Copy image</button><span class="small">Attach it to your post: X does not pull images from a link you paste.</span></div>
+    </div>
   </div>
 
   <details class="card sources rv"><summary>Every number comes from these calls (${r.sources.length})</summary>
@@ -178,9 +183,73 @@ function render(r, ex) {
 
   $('#live')?.addEventListener('click', () => go(r.wallet, { push: false, live: true }));
   $('#copy')?.addEventListener('click', async (ev) => { await navigator.clipboard.writeText(location.origin + '/?w=' + r.wallet); ev.target.textContent = 'Copied'; });
+  shareCard(r, betsLine);
   el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal');
   if (window.Motion) window.Motion.result(el, g.band.key); else countUp(el.querySelector('.headline .big'));
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+// Share card: a 1200x675 PNG drawn on a canvas from the result on the page. Only same-origin art is drawn
+// (no token logos), so the canvas stays exportable.
+const CARD_ART = { mostly: 'solly-shock', none: 'solly-sad' };
+const CARD_PILL = { mostly: '#FF5C9E', partly: '#FFD43B', barely: '#2FF0AE', none: '#DCE7F5' };
+
+function shareCard(r, betsLine) {
+  const cv = $('#sharecard');
+  if (!cv?.getContext) return;
+  const ready = drawCard(cv, r, betsLine).catch(() => { cv.closest('.sharecardrow').hidden = true; });
+  const blob = async () => { await ready; return new Promise((ok) => cv.toBlob(ok, 'image/png')); };
+  $('#saveimg').addEventListener('click', async () => {
+    const b = await blob();
+    if (!b) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = `just-sol-${r.wallet.slice(0, 6)}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  const copy = $('#copyimg');
+  if (navigator.clipboard?.write && window.ClipboardItem) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      // The promise form keeps the user gesture alive in Safari while the PNG is encoded.
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob() })]); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Copy blocked, use Save'; }
+    });
+  }
+}
+
+async function drawCard(cv, r, betsLine) {
+  const W = 1200, H = 675, c = cv.getContext('2d'), k = r.grade.band.key;
+  const DISPLAY = "'DynaPuff', 'Figtree', system-ui, sans-serif", BODY = "'Figtree', system-ui, sans-serif", MONO = "'JetBrains Mono', ui-monospace, monospace";
+  // Canvas text does not trigger web font loads by itself: ask for each face, then wait for all of them.
+  await Promise.all([`700 100px ${DISPLAY}`, `800 30px ${BODY}`, `700 26px ${MONO}`].map((f) => document.fonts.load(f))).catch(() => {});
+  await document.fonts.ready;
+  const art = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `/${CARD_ART[k] || 'solly'}.webp`; });
+  const box = (x, y, w, h, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad); c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath(); };
+  const sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#7CC8FF'); sky.addColorStop(1, '#45AEFF');
+  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#1B74DB'; box(40, 52, 1120, 595, 44); c.fill();
+  c.fillStyle = '#FFFCF4'; box(40, 40, 1120, 595, 44); c.fill();
+  if (art) {
+    const s = Math.min(400 / art.width, 450 / art.height), w = art.width * s, h = art.height * s;
+    c.drawImage(art, 1120 - w, 100 + (450 - h) / 2, w, h);
+  }
+  c.textBaseline = 'alphabetic'; c.fillStyle = '#0B1B45';
+  c.font = `700 40px ${DISPLAY}`; c.fillText('Just SOL?', 96, 118);
+  const bw = c.measureText('Just SOL?').width;
+  c.font = `700 22px ${MONO}`; c.fillStyle = '#55668C'; c.fillText(short(r.wallet), 96 + bw + 22, 116);
+  c.fillStyle = '#0B1B45'; c.font = `700 190px ${DISPLAY}`; c.fillText(pct(r.justSol), 88, 318);
+  c.font = `700 34px ${BODY}`; c.fillText("of this wallet's swings are just SOL", 96, 374);
+  c.font = `700 50px ${DISPLAY}`; c.fillStyle = '#1B74DB'; c.fillText(betsLine, 96, 456);
+  c.font = `800 28px ${BODY}`;
+  const label = r.grade.band.label, pw = c.measureText(label).width + 52;
+  c.fillStyle = CARD_PILL[k] || '#DCE7F5'; box(96, 486, pw, 56, 28); c.fill();
+  c.fillStyle = '#0B1B45'; c.fillText(label, 122, 524);
+  c.font = `600 22px ${BODY}`; c.fillStyle = '#55668C'; c.fillText('hedge grade, tested on weeks it never saw', 96 + pw + 18, 522);
+  c.font = `700 26px ${MONO}`; c.fillStyle = '#0B1B45'; c.fillText('just-sol.pages.dev', 96, 598);
+  c.font = `700 24px ${BODY}`; c.fillStyle = '#55668C'; c.textAlign = 'right'; c.fillText('Data by CoinGecko', 1104, 598); c.textAlign = 'left';
 }
 
 function coverageText(r) {
