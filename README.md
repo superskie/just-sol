@@ -16,7 +16,13 @@ Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proo
 | **The move (Solana Action)** | **Proof: calibration** |
 | ![The move](docs/3-move.png) | ![Proof](docs/4-proof.png) |
 
-## What we found (12 Dec 2026 run)
+## What we found
+
+**Real wallets (snapshot of 14 Dec 2026):** we ran the app on 67 large holders of Solana memecoins. **52 of 67 have under 2 real bets in their coins.** The median wallet holds 9 coins and 1.6 bets, and SOL explains a median 59% of the swings of its coins alone (SOL held directly left out). On coins alone, 58 of 67 grade Mostly or Partly SOL.
+
+How that sample was built: the unlabeled top-40 holders of each of the 34 census coins (CoinGecko `top_holders`: 1,360 rows, 881 distinct addresses, 753 plain wallets). 570 of the 753 hold just one of the 34 coins; 131 hold 3 or more worth $100 or more each. Of those, 54 were dropped for holding more than 240 tokens (the app prices only the first 240), 8 for a graded value above $25M and 2 because under 30% of their value could be graded. These are large holders, not typical users; the "coins" are each wallet's top 10 tokens that pass the app's checks, memecoin or not (median 4 of them are census memecoins); and it is a census of today's bags, not a forward test. Sortable table with a link per wallet on the [Proof page](https://just-sol.pages.dev/proof); raw rows and every drop reason in [`public/data/wallets.json`](public/data/wallets.json).
+
+**Random bags (12 Dec 2026 run):**
 
 - **One memecoin is not SOL.** For **27 of 34** Solana memecoins, SOL explains under half of the coin's 4-hour moves (median 27%). Only 2 of 34 barely follow SOL at all (under 10%).
 - **But nearly all of them lean on it.** **31 of 34** move at least 0.75% for each 1% SOL move.
@@ -53,6 +59,7 @@ The example wallets on the landing page are precomputed snapshots (`public/data/
 ```bash
 npm run study      # census + calibration -> public/data/census.json, public/data/proof.json (about 2 minutes)
 npm run examples   # example wallet snapshots -> public/data/examples*.json
+npm run wallets    # real-wallet census -> public/data/wallets.json (about 600 CoinGecko calls, 20 minutes on public RPC)
 ```
 
 ### Deploy (Cloudflare Pages, free plan)
@@ -80,7 +87,7 @@ All market data comes from the CoinGecko onchain API (`pro-api.coingecko.com/api
 | `/networks/solana/tokens/multi/{addresses}` | Symbol, name, logo and USD price of every token in the wallet (30 per call) |
 | `/networks/solana/tokens/{address}/pools` | The deepest pool of each coin (liquidity gate: at least $20k) |
 | `/networks/solana/pools/{pool}/ohlcv/hour?aggregate=4&token={address}` | 90 days of 4-hour candles per coin and for SOL: every beta, R², grade, replay and effective-bets number |
-| `/networks/solana/tokens/{address}/top_holders` | Finding the public example wallets |
+| `/networks/solana/tokens/{address}/top_holders` | The real-wallet census (top 40 holders of each census coin, labelled accounts left out) and the public example wallets |
 | `/coins/markets?category=solana-meme-coins`, `/coins/{id}` | The census and calibration universe (Solana memecoins and their mints) |
 
 The key stays on the server (Pages Function secret). Each result lists the CoinGecko request URLs behind it (the wallet reads and the other APIs are named, not linked, so no RPC key leaks).

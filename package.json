@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.mjs",
     "study": "node scripts/study.mjs",
     "examples": "node scripts/build_examples.mjs",
+    "wallets": "node scripts/real_wallets.mjs",
     "simulate": "node scripts/simulate.mjs",
     "deploy": "npx wrangler pages deploy public --project-name just-sol"
   }

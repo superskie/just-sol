@@ -21,7 +21,7 @@
 <main class="prose">
   <div class="proofhero">
   <div>
-  <div class="eyebrow"><span class="pulse"></span>Census + calibration study</div>
+  <div class="eyebrow"><span class="pulse"></span>Census, calibration study, real wallets</div>
   <h1 aria-label="Proof"><span class="w" style="--i:0">P</span><span class="w" style="--i:1">r</span><span class="w" style="--i:2">o</span><span class="w" style="--i:3">o</span><span class="w" style="--i:4">f</span></h1>
   <p class="lede">Two questions decide whether this tool is honest: how much do Solana memecoins really move with SOL, and does the grade the app shows predict what a SOL hedge removes in the weeks after it? Both are answered below from CoinGecko onchain data, with the method and its limits.</p>
   </div>
@@ -55,8 +55,17 @@
 
   </section>
 
+  <section class="sheet rv" id="real">
+  <h2><span class="num">3</span>Real wallets: the costume census</h2>
+  <p id="real-lede"></p>
+  <div id="real-kpis" class="kpis"></div>
+  <ul id="real-list"></ul>
+  <div class="tablewrap tall rv"><table class="data sortable" id="real-table"><thead><tr><th>Wallet</th><th data-k="total" title="Value of the graded coins plus SOL held directly">Graded value</th><th data-k="coins">Coins</th><th data-k="bets" title="Effective number of independent bets, coins only">Real bets</th><th data-k="js" title="Share of the coins' swings that SOL explains, SOL held directly left out">Just SOL, coins only</th><th data-k="score" title="Hedge grade of the coins alone">Grade, coins only</th><th data-k="jsAll" title="The number the app shows: SOL held directly counted in">Just SOL, whole wallet</th><th>Biggest coins</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="real-funnel"></p>
+  </section>
+
   <section class="sheet rv">
-  <h2><span class="num">3</span>How the app measures a wallet</h2>
+  <h2><span class="num">4</span>How the app measures a wallet</h2>
   <ol>
     <li><b>Holdings.</b> Native SOL and every SPL and Token-2022 balance from Solana RPC. Staked SOL (mSOL, JitoSOL, bSOL, JupSOL, INF) counts as SOL. Stablecoins are cash and stay out of the math.</li>
     <li><b>Prices and history.</b> CoinGecko onchain API: token info and USD prices, the deepest pool of each coin, then 4-hour OHLCV candles from that pool. Tokens with under $1k traded in 24h are treated as spam or airdrops: their quoted price is not trusted and they stay out of the totals. Tokens with under $20k of pool liquidity are not graded: they stay out of every number and no hedge is sized for them. Of the rest, the top 10 coins by value are graded. A coin is left ungraded (out of every number, no hedge sized for it) if its deepest pool had no trade in 24h, it has under 60 days of candles, or more than 35% of its 4-hour bars had no trade. Wallets with more than 240 tokens are priced on the first 240.</li>
@@ -70,7 +79,7 @@
   </section>
 
   <section class="sheet rv">
-  <h2><span class="num">4</span>Limits</h2>
+  <h2><span class="num">5</span>Limits</h2>
   <ul>
     <li><b>Survivorship.</b> Only coins alive and listed today are in the census and the random wallets. Coins that died or rugged are missing, and a SOL short never protects against those.</li>
     <li><b>One market regime.</b> The data covers the last few months. Memecoins tend to move with SOL more in sell-offs and less in meme manias.</li>
@@ -130,6 +139,46 @@ document.querySelector('#cal-caveats').textContent = `${proof.method.overlap || 
 const ordered = proof.bands.filter((b) => b.medianRealized != null).every((b, i, a) => i === 0 || a[i - 1].medianRealized >= b.medianRealized);
 document.querySelector('#cal-read').innerHTML = `${ordered ? 'The grades order correctly: a better grade was followed by a bigger reduction.' : 'The grades do not order cleanly in this run; read the raw numbers, not the labels.'} Across all wallets the hedge removed a median ${pct(proof.overall.medianRealized)} of volatility and made ${pct(proof.overall.shareWorse, 1)} of wallets worse. Correlation between the score and the later result: ${proof.scoreVsRealizedCorr.toFixed(2)}. Even "Hardly SOL" wallets saw some reduction: the label means the hedge is weak, not useless. An earlier rule that demoted a wallet after any bad test week did not separate Barely from Hardly SOL, so it was dropped (its numbers stay in <a href="/data/proof.json">proof.json</a>).`;
 document.querySelector('#generated').textContent = `Generated ${new Date(proof.generatedAt).toUTCString()} by scripts/study.mjs. Raw files: /data/census.json, /data/proof.json.`;
+// Real wallets (scripts/real_wallets.mjs). Every count is computed here from the rows in wallets.json.
+const real = await fetch('/data/wallets.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (!real?.wallets?.length) document.querySelector('#real').hidden = true;
+else {
+  const R = real.wallets, N = R.length, f = real.funnel;
+  const medOf = (xs) => { const a = [...xs].sort((x, y) => x - y), h = (a.length - 1) / 2; return (a[Math.floor(h)] + a[Math.ceil(h)]) / 2; };
+  const cntR = (fn) => R.filter(fn).length;
+  const under2 = cntR((w) => w.coinsOnly.effectiveBets < 2), under2All = cntR((w) => w.effectiveBets < 2);
+  const good = cntR((w) => w.coinsOnly.band === 'mostly' || w.coinsOnly.band === 'partly'), hardly = cntR((w) => w.coinsOnly.band === 'none');
+  const medCoins = medOf(R.map((w) => w.coins)), medBets = medOf(R.map((w) => w.coinsOnly.effectiveBets));
+  const medJs = medOf(R.map((w) => w.coinsOnly.justSol)), medJsAll = medOf(R.map((w) => w.justSol));
+  const withSol = cntR((w) => w.solDirectUsd >= 1), half = cntR((w) => w.coinsOnly.justSol >= 0.5);
+  const small = N < 60;
+  document.querySelector('#real-lede').textContent = `The study above uses random bags. This is the same analysis on real ones: ${N} large holders, found through CoinGecko's top-holders endpoint, that hold 3 or more memecoins. Holdings are a snapshot of ${day(real.generatedAt)}, measured on the 90 days before it. The headline numbers count the coins alone: SOL the wallet holds directly is left out, because the costume claim is about the coins.${small ? ' The sample is small: read it as a table, not as a statistic.' : ''}`;
+  document.querySelector('#real-kpis').innerHTML = [
+    [N, 'large holders of 3 or more memecoins'],
+    [`${under2} of ${N}`, 'have under 2 real bets in their coins'],
+    [`${medCoins % 1 ? medCoins.toFixed(1) : medCoins} / ${medBets.toFixed(1)}`, 'median coins held / median real bets'],
+    [pct(medJs), 'median share of the coins\' swings that is just SOL'],
+  ].map(([b, t]) => `<div class="kpi rv"><b>${b}</b><span>${t}</span></div>`).join('');
+  document.querySelector('#real-list').innerHTML = [
+    `<b>Many coins, few bets.</b> ${under2} of ${N} wallets have under 2 real bets counting only their coins${under2All !== under2 ? ` (${under2All} once the SOL they hold is counted)` : ''}. The median wallet has ${medCoins % 1 ? medCoins.toFixed(1) : medCoins} graded coins (${medOf(R.map((w) => w.memecoins))} of them from the memecoin list above) and ${medBets.toFixed(1)} real bets.`,
+    `<b>How much is SOL.</b> SOL explains a median ${pct(medJs)} of the swings of the coins alone; for ${half} of ${N} it is half or more. Counting the SOL that ${withSol} of them also hold, the median is ${pct(medJsAll)}.`,
+    `<b>Would a SOL hedge help.</b> On coins alone, ${good} of ${N} grade Mostly or Partly SOL and ${hardly} grade Hardly SOL, where the app offers no hedge.`,
+  ].map((t) => `<li>${t}</li>`).join('');
+  const bandLabel = { mostly: 'Mostly SOL', partly: 'Partly SOL', barely: 'Barely SOL', none: 'Hardly SOL' };
+  const key = { total: (w) => w.total, coins: (w) => w.coins, bets: (w) => w.coinsOnly.effectiveBets, js: (w) => w.coinsOnly.justSol, score: (w) => w.coinsOnly.score ?? -1, jsAll: (w) => w.justSol };
+  const body = document.querySelector('#real-table tbody');
+  const draw = (rows) => { body.innerHTML = rows.map((w) => `<tr><td><a class="mono" href="/?w=${w.wallet}" title="Open this wallet in the app">${w.wallet.slice(0, 4)}...${w.wallet.slice(-4)}</a> <a class="ext" href="https://solscan.io/account/${w.wallet}" target="_blank" rel="noopener">Solscan</a></td><td>${usd(w.total)}</td><td>${w.coins}</td><td>${w.coinsOnly.effectiveBets.toFixed(1)}</td><td>${pct(w.coinsOnly.justSol)}</td><td>${bandLabel[w.coinsOnly.band]}</td><td>${pct(w.justSol)}</td><td>${w.top.map(esc).join(', ')}</td></tr>`).join(''); };
+  draw(R);
+  let sorted = 'total', dir = -1;
+  document.querySelector('#real-table thead').addEventListener('click', (ev) => {
+    const k = ev.target.closest('th')?.dataset.k;
+    if (!k) return;
+    dir = sorted === k ? -dir : -1; sorted = k;
+    draw([...R].sort((a, b) => dir * (key[k](a) - key[k](b))));
+  });
+  const drops = real.dropped.filter((d) => d.count > 0).map((d) => `${n(d.count)} ${esc(d.reason)}`).join('; ');
+  document.querySelector('#real-funnel').textContent = `How the sample was built: the top ${Math.round(f.holderRows / f.coinsWithHolderData)} holders of each of the ${f.coinsWithHolderData} census coins (${n(f.holderRows)} rows, ${n(f.uniqueUnlabeled)} distinct addresses without a CoinGecko label), of which ${n(f.plainWallets)} are plain wallets. Dropped: ${drops}. Kept: ${N}. These are large holders, not typical users; a wallet's coins are the top 10 by value that pass the app's checks and can include tokens outside the memecoin list. Click a column to sort, a wallet to open it in the app. Raw file: /data/wallets.json.`;
+}
 window.Motion?.scan(); // UI only: reveal and count-up for the rows and tiles rendered above
 </script>
 </body>

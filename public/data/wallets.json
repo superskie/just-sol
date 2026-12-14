@@ -1,0 +1,2207 @@
+{
+ "generatedAt": "2026-12-14T11:04:50.845Z",
+ "method": {
+  "sample": "Unlabeled top-40 holders (CoinGecko top_holders) of the 34 coins in census.json: large holders, not typical users.",
+  "snapshot": "Holdings as of the run time, measured on the last 90 days of 4-hour candles with the app's own analysis (lib/analyze.mjs). A census of today's bags, not a forward test.",
+  "headline": "coinsOnly: the same math with SOL held directly left out, so the number describes the coins alone.",
+  "filters": {
+   "minCensusCoinsHeld": 3,
+   "minCoinUsd": 100,
+   "minGradedCoins": 3,
+   "minCoverage": 0.3,
+   "maxTotalUsd": 25000000,
+   "maxTokens": 240
+  },
+  "rpc": "public Solana RPC"
+ },
+ "funnel": {
+  "censusCoins": 34,
+  "coinsWithHolderData": 34,
+  "holderRows": 1360,
+  "labelledRows": 102,
+  "uniqueUnlabeled": 881,
+  "plainWallets": 753,
+  "withEnoughMemecoins": 131,
+  "kept": 67,
+  "memecoinsHeldHistogram": {
+   "0": 3,
+   "1": 570,
+   "2": 49,
+   "3": 23,
+   "4": 9,
+   "5": 8,
+   "6": 7,
+   "7": 7,
+   "8": 6,
+   "9": 9,
+   "10": 8,
+   "11": 5,
+   "12": 9,
+   "13": 5,
+   "14": 2,
+   "15": 2,
+   "16": 3,
+   "17": 3,
+   "18": 8,
+   "19": 8,
+   "20": 1,
+   "21": 2,
+   "22": 1,
+   "23": 1,
+   "24": 1,
+   "25": 2,
+   "27": 1
+  }
+ },
+ "dropped": [
+  {
+   "reason": "labelled by CoinGecko (exchange, protocol or known entity), holder rows",
+   "count": 102
+  },
+  {
+   "reason": "program-owned account (pool, vault or contract), not a wallet",
+   "count": 30
+  },
+  {
+   "reason": "address holds no SOL and has no account on chain (typically a program-derived authority, not a signing wallet)",
+   "count": 98
+  },
+  {
+   "reason": "holds under 3 census memecoins worth $100 or more",
+   "count": 622
+  },
+  {
+   "reason": "graded value above $25M (treasury, desk or custodian size)",
+   "count": 8
+  },
+  {
+   "reason": "holds more than 240 tokens (the app prices only the first 240)",
+   "count": 54
+  },
+  {
+   "reason": "graded value under 30% of the wallet (the app shows no grade)",
+   "count": 2
+  }
+ ],
+ "calls": {
+  "coingecko": 610,
+  "coingeckoBudget": 2900
+ },
+ "summary": {
+  "wallets": 67,
+  "medianCoins": 9,
+  "medianBetsCoinsOnly": 1.63,
+  "medianBetsWithSol": 1.51,
+  "under2BetsCoinsOnly": 52,
+  "under2BetsWithSol": 54,
+  "medianJustSolCoinsOnly": 0.589,
+  "medianJustSolWithSol": 0.674,
+  "halfOrMoreJustSolCoinsOnly": 48,
+  "halfOrMoreJustSolWithSol": 51,
+  "bandsCoinsOnly": {
+   "mostly": 30,
+   "partly": 28,
+   "barely": 6,
+   "none": 3
+  },
+  "bandsWithSol": {
+   "mostly": 42,
+   "partly": 18,
+   "barely": 4,
+   "none": 3
+  },
+  "holdSolDirectly": 65
+ },
+ "wallets": [
+  {
+   "wallet": "GYzTxa7CtkJ3gFshi8CusUaY65jX3xM4cEfwbKy2nztM",
+   "topHolderOf": [
+    "MELANIA"
+   ],
+   "total": 19342327,
+   "coinsUsd": 10237190,
+   "solDirectUsd": 9105137,
+   "coins": 5,
+   "memecoins": 4,
+   "positions": 6,
+   "top": [
+    "RENDER",
+    "$WIF",
+    "Bonk"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.8106,
+   "effectiveBets": 1.21,
+   "band": "mostly",
+   "score": 0.5989,
+   "coinsOnly": {
+    "justSol": 0.5459,
+    "effectiveBets": 1.1,
+    "band": "partly",
+    "score": 0.3201,
+    "beta30": 0.847
+   }
+  },
+  {
+   "wallet": "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB",
+   "topHolderOf": [
+    "USELESS",
+    "BAN",
+    "MELANIA",
+    "BOME",
+    "MOODENG",
+    "POPCAT",
+    "ZEREBRO",
+    "GIGA",
+    "CHILLGUY",
+    "PONKE",
+    "BERT"
+   ],
+   "total": 18660609,
+   "coinsUsd": 18260463,
+   "solDirectUsd": 400147,
+   "coins": 9,
+   "memecoins": 5,
+   "positions": 10,
+   "top": [
+    "jellyjelly",
+    "FIGHT",
+    "RENDER"
+   ],
+   "coverage": 0.819,
+   "windowDays": 90,
+   "justSol": 0.296,
+   "effectiveBets": 2.47,
+   "band": "partly",
+   "score": 0.266,
+   "coinsOnly": {
+    "justSol": 0.2852,
+    "effectiveBets": 2.46,
+    "band": "partly",
+    "score": 0.2548,
+    "beta30": 0.734
+   }
+  },
+  {
+   "wallet": "8ZPaybdHeNwpoxmU1ALcbLoE3eK443Jq4emk82VCscag",
+   "topHolderOf": [
+    "TRUMP",
+    "PENGU",
+    "WIF",
+    "FARTCOIN"
+   ],
+   "total": 18432485,
+   "coinsUsd": 18432462,
+   "solDirectUsd": 23,
+   "coins": 10,
+   "memecoins": 4,
+   "positions": 11,
+   "top": [
+    "PUMP",
+    "RENDER",
+    "ARX"
+   ],
+   "coverage": 0.905,
+   "windowDays": 90,
+   "justSol": 0.6692,
+   "effectiveBets": 1.77,
+   "band": "mostly",
+   "score": 0.418,
+   "coinsOnly": {
+    "justSol": 0.6692,
+    "effectiveBets": 1.77,
+    "band": "mostly",
+    "score": 0.418,
+    "beta30": 0.983
+   }
+  },
+  {
+   "wallet": "CMivUnnbDHxLq9ChV1bSuiQE5ycZf6JVvFFDePMHhHYK",
+   "topHolderOf": [
+    "PENGU",
+    "WIF"
+   ],
+   "total": 17200887,
+   "coinsUsd": 17200831,
+   "solDirectUsd": 56,
+   "coins": 7,
+   "memecoins": 3,
+   "positions": 8,
+   "top": [
+    "PENGU",
+    "$WIF",
+    "JUP"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.657,
+   "effectiveBets": 1.39,
+   "band": "mostly",
+   "score": 0.3891,
+   "coinsOnly": {
+    "justSol": 0.657,
+    "effectiveBets": 1.39,
+    "band": "mostly",
+    "score": 0.3891,
+    "beta30": 0.963
+   }
+  },
+  {
+   "wallet": "AGVhmrhDi3RKLu9nxnRqp3CUpaG3SVeYXWkWcygHAk8N",
+   "topHolderOf": [
+    "BAN",
+    "MELANIA",
+    "MOODENG",
+    "ZEREBRO",
+    "MEW",
+    "GOAT",
+    "CHILLGUY",
+    "PONKE",
+    "BERT"
+   ],
+   "total": 14769997,
+   "coinsUsd": 14769997,
+   "solDirectUsd": 1,
+   "coins": 9,
+   "memecoins": 1,
+   "positions": 9,
+   "top": [
+    "jellyjelly",
+    "FIGHT",
+    "RENDER"
+   ],
+   "coverage": 0.825,
+   "windowDays": 90,
+   "justSol": 0.3469,
+   "effectiveBets": 2.46,
+   "band": "partly",
+   "score": 0.2165,
+   "coinsOnly": {
+    "justSol": 0.3469,
+    "effectiveBets": 2.46,
+    "band": "partly",
+    "score": 0.2165,
+    "beta30": 0.772
+   }
+  },
+  {
+   "wallet": "9goN9WevrARGxw7vLuZn6o9ZdrZnGrMXvjL8J1De9TKZ",
+   "topHolderOf": [
+    "MOODENG",
+    "PONKE"
+   ],
+   "total": 12966700,
+   "coinsUsd": 1976762,
+   "solDirectUsd": 10989938,
+   "coins": 9,
+   "memecoins": 4,
+   "positions": 10,
+   "top": [
+    "RENDER",
+    "JUP",
+    "RAY"
+   ],
+   "coverage": 0.983,
+   "windowDays": 90,
+   "justSol": 0.9855,
+   "effectiveBets": 1.13,
+   "band": "mostly",
+   "score": 0.8862,
+   "coinsOnly": {
+    "justSol": 0.6208,
+    "effectiveBets": 1.31,
+    "band": "mostly",
+    "score": 0.3778,
+    "beta30": 0.883
+   }
+  },
+  {
+   "wallet": "4QuB7hY3H512CLG1orbVrA7HTeXbBYCPxBpNfQ6gs5ru",
+   "topHolderOf": [
+    "FARTCOIN",
+    "BOME",
+    "MOODENG",
+    "PIPPIN"
+   ],
+   "total": 10718849,
+   "coinsUsd": 2826457,
+   "solDirectUsd": 7892392,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "Fartcoin",
+    "pippin",
+    "RENDER"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.9514,
+   "effectiveBets": 1.28,
+   "band": "mostly",
+   "score": 0.7723,
+   "coinsOnly": {
+    "justSol": 0.5961,
+    "effectiveBets": 1.49,
+    "band": "partly",
+    "score": 0.3141,
+    "beta30": 0.919
+   }
+  },
+  {
+   "wallet": "4raqd4tCEnm2yGeUocVqPgN2MPB1W6A3EZfC8LoMChvf",
+   "topHolderOf": [
+    "POPCAT",
+    "ZEREBRO",
+    "PNUT",
+    "GOAT",
+    "CHILLGUY"
+   ],
+   "total": 10549190,
+   "coinsUsd": 5347897,
+   "solDirectUsd": 5201293,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "RENDER",
+    "PUMP",
+    "TRUMP"
+   ],
+   "coverage": 0.92,
+   "windowDays": 90,
+   "justSol": 0.8826,
+   "effectiveBets": 1.52,
+   "band": "mostly",
+   "score": 0.6509,
+   "coinsOnly": {
+    "justSol": 0.6722,
+    "effectiveBets": 1.72,
+    "band": "mostly",
+    "score": 0.3802,
+    "beta30": 0.953
+   }
+  },
+  {
+   "wallet": "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
+   "topHolderOf": [
+    "FARTCOIN",
+    "BAN",
+    "BOME",
+    "MOODENG",
+    "ZEREBRO",
+    "TROLL",
+    "ACT",
+    "PIPPIN",
+    "CHILLGUY",
+    "PONKE"
+   ],
+   "total": 9098917,
+   "coinsUsd": 5782067,
+   "solDirectUsd": 3316850,
+   "coins": 10,
+   "memecoins": 8,
+   "positions": 11,
+   "top": [
+    "Fartcoin",
+    "BOME",
+    "pippin"
+   ],
+   "coverage": 0.848,
+   "windowDays": 90,
+   "justSol": 0.8271,
+   "effectiveBets": 1.66,
+   "band": "mostly",
+   "score": 0.561,
+   "coinsOnly": {
+    "justSol": 0.6687,
+    "effectiveBets": 1.8,
+    "band": "mostly",
+    "score": 0.3938,
+    "beta30": 0.956
+   }
+  },
+  {
+   "wallet": "Am8MAEorCMAKxphqjAz3Ff59NEwPm4W2eS3DQLi2B4hg",
+   "topHolderOf": [
+    "TRUMP",
+    "BONK",
+    "PNUT",
+    "GOAT"
+   ],
+   "total": 8540542,
+   "coinsUsd": 7321607,
+   "solDirectUsd": 1218935,
+   "coins": 9,
+   "memecoins": 5,
+   "positions": 10,
+   "top": [
+    "Bonk",
+    "TRUMP",
+    "PUMP"
+   ],
+   "coverage": 0.74,
+   "windowDays": 90,
+   "justSol": 0.7085,
+   "effectiveBets": 1.56,
+   "band": "mostly",
+   "score": 0.4526,
+   "coinsOnly": {
+    "justSol": 0.6435,
+    "effectiveBets": 1.57,
+    "band": "mostly",
+    "score": 0.3838,
+    "beta30": 0.951
+   }
+  },
+  {
+   "wallet": "5LZkATrLwHYCQj2YuVbjjgsDZzBk6YfL4pFQRJmtboT2",
+   "topHolderOf": [
+    "BOME",
+    "ZEREBRO",
+    "PNUT",
+    "MEW",
+    "CHILLGUY",
+    "PONKE",
+    "WEN"
+   ],
+   "total": 7015486,
+   "coinsUsd": 7010034,
+   "solDirectUsd": 5452,
+   "coins": 8,
+   "memecoins": 4,
+   "positions": 9,
+   "top": [
+    "W",
+    "ZEREBRO",
+    "CHILLGUY"
+   ],
+   "coverage": 0.758,
+   "windowDays": 90,
+   "justSol": 0.5897,
+   "effectiveBets": 2.01,
+   "band": "partly",
+   "score": 0.3403,
+   "coinsOnly": {
+    "justSol": 0.5894,
+    "effectiveBets": 2.01,
+    "band": "partly",
+    "score": 0.3401,
+    "beta30": 0.918
+   }
+  },
+  {
+   "wallet": "7n84gquK7kMcvAJdSmo4M3PqTFu8nJnvrP7AwFwAeu86",
+   "topHolderOf": [
+    "MELANIA",
+    "CHILLGUY"
+   ],
+   "total": 6825623,
+   "coinsUsd": 1667081,
+   "solDirectUsd": 5158542,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "RENDER",
+    "JUP",
+    "Bonk"
+   ],
+   "coverage": 0.988,
+   "windowDays": 90,
+   "justSol": 0.9696,
+   "effectiveBets": 1.23,
+   "band": "mostly",
+   "score": 0.8426,
+   "coinsOnly": {
+    "justSol": 0.6686,
+    "effectiveBets": 1.52,
+    "band": "mostly",
+    "score": 0.412,
+    "beta30": 0.936
+   }
+  },
+  {
+   "wallet": "AMMgF5EQA9sCinwyzRqfgq4tX5gTW6VFqmFxUzfQP4kX",
+   "topHolderOf": [
+    "BONK",
+    "PNUT",
+    "GOAT"
+   ],
+   "total": 6322833,
+   "coinsUsd": 6322829,
+   "solDirectUsd": 4,
+   "coins": 9,
+   "memecoins": 5,
+   "positions": 10,
+   "top": [
+    "Bonk",
+    "PUMP",
+    "GOAT"
+   ],
+   "coverage": 0.949,
+   "windowDays": 90,
+   "justSol": 0.6366,
+   "effectiveBets": 1.64,
+   "band": "mostly",
+   "score": 0.4269,
+   "coinsOnly": {
+    "justSol": 0.6366,
+    "effectiveBets": 1.64,
+    "band": "mostly",
+    "score": 0.4269,
+    "beta30": 0.922
+   }
+  },
+  {
+   "wallet": "6GTYrwStnattq8hE1XyWmNxQq731MoxzYFPmEKz68QHe",
+   "topHolderOf": [
+    "POPCAT"
+   ],
+   "total": 6088054,
+   "coinsUsd": 1335476,
+   "solDirectUsd": 4752578,
+   "coins": 6,
+   "memecoins": 3,
+   "positions": 7,
+   "top": [
+    "RENDER",
+    "POPCAT",
+    "RAY"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.9742,
+   "effectiveBets": 1.17,
+   "band": "mostly",
+   "score": 0.844,
+   "coinsOnly": {
+    "justSol": 0.6629,
+    "effectiveBets": 1.33,
+    "band": "mostly",
+    "score": 0.3968,
+    "beta30": 0.936
+   }
+  },
+  {
+   "wallet": "648WJ6mJbS2o9V6X3LQwJ5gLzyjgd8cnVBBwtfWVSYCs",
+   "topHolderOf": [
+    "BERT"
+   ],
+   "total": 5999962,
+   "coinsUsd": 1977851,
+   "solDirectUsd": 4022111,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "RENDER",
+    "TRUMP",
+    "Bonk"
+   ],
+   "coverage": 0.985,
+   "windowDays": 90,
+   "justSol": 0.9488,
+   "effectiveBets": 1.33,
+   "band": "mostly",
+   "score": 0.7822,
+   "coinsOnly": {
+    "justSol": 0.6795,
+    "effectiveBets": 1.63,
+    "band": "mostly",
+    "score": 0.3955,
+    "beta30": 0.921
+   }
+  },
+  {
+   "wallet": "DwdrYTtTWHfnfJBiN2RH6EgPbquDQLjZTfTwpykPEq1g",
+   "topHolderOf": [
+    "MOODENG"
+   ],
+   "total": 5794530,
+   "coinsUsd": 2116897,
+   "solDirectUsd": 3677634,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "TRUMP",
+    "$WIF",
+    "MOODENG"
+   ],
+   "coverage": 0.973,
+   "windowDays": 90,
+   "justSol": 0.9309,
+   "effectiveBets": 1.43,
+   "band": "mostly",
+   "score": 0.7341,
+   "coinsOnly": {
+    "justSol": 0.637,
+    "effectiveBets": 1.76,
+    "band": "partly",
+    "score": 0.333,
+    "beta30": 0.895
+   }
+  },
+  {
+   "wallet": "EtpkJkZEyihfVdv7SnAvC8a15oCEtjyQMjGGbFchrW3y",
+   "topHolderOf": [
+    "BIRB"
+   ],
+   "total": 5674612,
+   "coinsUsd": 3673784,
+   "solDirectUsd": 2000828,
+   "coins": 9,
+   "memecoins": 4,
+   "positions": 10,
+   "top": [
+    "FIGHT",
+    "BIRB",
+    "GRASS"
+   ],
+   "coverage": 0.943,
+   "windowDays": 90,
+   "justSol": 0.241,
+   "effectiveBets": 2.69,
+   "band": "barely",
+   "score": 0.1982,
+   "coinsOnly": {
+    "justSol": 0.0983,
+    "effectiveBets": 2.45,
+    "band": "barely",
+    "score": 0.0535,
+    "beta30": 0.713
+   }
+  },
+  {
+   "wallet": "EWJH1tZ7i7FsZBZVYVXyTu1rAyYtxWSS9gv1MJaknxdU",
+   "topHolderOf": [
+    "MELANIA"
+   ],
+   "total": 5263795,
+   "coinsUsd": 1305027,
+   "solDirectUsd": 3958768,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "RENDER",
+    "PUMP",
+    "Bonk"
+   ],
+   "coverage": 0.977,
+   "windowDays": 90,
+   "justSol": 0.971,
+   "effectiveBets": 1.27,
+   "band": "mostly",
+   "score": 0.8327,
+   "coinsOnly": {
+    "justSol": 0.6946,
+    "effectiveBets": 1.65,
+    "band": "mostly",
+    "score": 0.3966,
+    "beta30": 0.963
+   }
+  },
+  {
+   "wallet": "4yqgcP2EvCyyE14Zd9H2jPFMK59q67YUz7bBnUcKcfVE",
+   "topHolderOf": [
+    "BOME",
+    "GOAT"
+   ],
+   "total": 5145520,
+   "coinsUsd": 3273961,
+   "solDirectUsd": 1871559,
+   "coins": 9,
+   "memecoins": 3,
+   "positions": 10,
+   "top": [
+    "JUP",
+    "PUMP",
+    "Bonk"
+   ],
+   "coverage": 0.875,
+   "windowDays": 90,
+   "justSol": 0.8433,
+   "effectiveBets": 1.51,
+   "band": "mostly",
+   "score": 0.6033,
+   "coinsOnly": {
+    "justSol": 0.6996,
+    "effectiveBets": 1.6,
+    "band": "mostly",
+    "score": 0.4267,
+    "beta30": 0.996
+   }
+  },
+  {
+   "wallet": "6JGvsM8dMXXLheM6td1vGtQwarCZoPCwBqVNX1W6cEGE",
+   "topHolderOf": [
+    "USELESS"
+   ],
+   "total": 4524749,
+   "coinsUsd": 2939714,
+   "solDirectUsd": 1585035,
+   "coins": 10,
+   "memecoins": 3,
+   "positions": 11,
+   "top": [
+    "KMNO",
+    "USELESS",
+    "JUP"
+   ],
+   "coverage": 0.885,
+   "windowDays": 90,
+   "justSol": 0.8077,
+   "effectiveBets": 1.6,
+   "band": "mostly",
+   "score": 0.5405,
+   "coinsOnly": {
+    "justSol": 0.6549,
+    "effectiveBets": 1.69,
+    "band": "mostly",
+    "score": 0.3563,
+    "beta30": 0.936
+   }
+  },
+  {
+   "wallet": "49mvMufixEbUMzZEUVAnbQ8hLLuEWy789XfKUNTz7wCv",
+   "topHolderOf": [
+    "POPCAT",
+    "CHILLGUY"
+   ],
+   "total": 4377879,
+   "coinsUsd": 4049439,
+   "solDirectUsd": 328440,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "RENDER",
+    "PUMP",
+    "PENGU"
+   ],
+   "coverage": 0.808,
+   "windowDays": 90,
+   "justSol": 0.7176,
+   "effectiveBets": 1.51,
+   "band": "mostly",
+   "score": 0.4288,
+   "coinsOnly": {
+    "justSol": 0.689,
+    "effectiveBets": 1.51,
+    "band": "mostly",
+    "score": 0.3962,
+    "beta30": 1.004
+   }
+  },
+  {
+   "wallet": "DSFWxvJjgvLbVqoQ1Zwoe1iVHhwFgrfSiF3ZK1h7nd1K",
+   "topHolderOf": [
+    "BAN",
+    "MELANIA",
+    "MOODENG",
+    "POPCAT",
+    "ZEREBRO",
+    "ACT",
+    "CHILLGUY"
+   ],
+   "total": 4012795,
+   "coinsUsd": 1425397,
+   "solDirectUsd": 2587398,
+   "coins": 10,
+   "memecoins": 7,
+   "positions": 11,
+   "top": [
+    "TRUMP",
+    "POPCAT",
+    "PENGU"
+   ],
+   "coverage": 0.77,
+   "windowDays": 90,
+   "justSol": 0.9325,
+   "effectiveBets": 1.4,
+   "band": "mostly",
+   "score": 0.7249,
+   "coinsOnly": {
+    "justSol": 0.6444,
+    "effectiveBets": 1.69,
+    "band": "mostly",
+    "score": 0.3573,
+    "beta30": 0.938
+   }
+  },
+  {
+   "wallet": "8BD1qaT6a4WCa4Kz1nURKfPmZd2ohxHYoXuPNijRABXv",
+   "topHolderOf": [
+    "FARTCOIN"
+   ],
+   "total": 3699085,
+   "coinsUsd": 3699038,
+   "solDirectUsd": 47,
+   "coins": 8,
+   "memecoins": 4,
+   "positions": 9,
+   "top": [
+    "JLP",
+    "Fartcoin",
+    "Pnut"
+   ],
+   "coverage": 0.918,
+   "windowDays": 90,
+   "justSol": 0.9116,
+   "effectiveBets": 1.13,
+   "band": "mostly",
+   "score": 0.6956,
+   "coinsOnly": {
+    "justSol": 0.9116,
+    "effectiveBets": 1.13,
+    "band": "mostly",
+    "score": 0.6956,
+    "beta30": 0.661
+   }
+  },
+  {
+   "wallet": "AGiAVqZiQrz32m1zKC5T4UfQKcDoGNG34sqSHSVNgwtv",
+   "topHolderOf": [
+    "VINE"
+   ],
+   "total": 3034203,
+   "coinsUsd": 2992774,
+   "solDirectUsd": 41429,
+   "coins": 9,
+   "memecoins": 4,
+   "positions": 10,
+   "top": [
+    "RENDER",
+    "PUMP",
+    "Fartcoin"
+   ],
+   "coverage": 0.694,
+   "windowDays": 90,
+   "justSol": 0.6908,
+   "effectiveBets": 1.53,
+   "band": "mostly",
+   "score": 0.419,
+   "coinsOnly": {
+    "justSol": 0.6856,
+    "effectiveBets": 1.53,
+    "band": "mostly",
+    "score": 0.4133,
+    "beta30": 0.994
+   }
+  },
+  {
+   "wallet": "8JUEoHNMbWM4eegcMvx6ZQJt3V3fbo8JNjpWiCtJgxfF",
+   "topHolderOf": [
+    "WIF"
+   ],
+   "total": 2950585,
+   "coinsUsd": 1359677,
+   "solDirectUsd": 1590908,
+   "coins": 8,
+   "memecoins": 6,
+   "positions": 9,
+   "top": [
+    "$WIF",
+    "TRUMP",
+    "Fartcoin"
+   ],
+   "coverage": 0.802,
+   "windowDays": 90,
+   "justSol": 0.8728,
+   "effectiveBets": 1.39,
+   "band": "mostly",
+   "score": 0.6249,
+   "coinsOnly": {
+    "justSol": 0.5863,
+    "effectiveBets": 1.45,
+    "band": "partly",
+    "score": 0.3245,
+    "beta30": 0.878
+   }
+  },
+  {
+   "wallet": "GCRJD52pGwcCSs4oswYxTBCPatxY1P6WpxCC9R9zty6r",
+   "topHolderOf": [
+    "PNUT"
+   ],
+   "total": 2708306,
+   "coinsUsd": 710681,
+   "solDirectUsd": 1997625,
+   "coins": 8,
+   "memecoins": 5,
+   "positions": 9,
+   "top": [
+    "TRUMP",
+    "$WIF",
+    "Pnut"
+   ],
+   "coverage": 0.769,
+   "windowDays": 90,
+   "justSol": 0.9574,
+   "effectiveBets": 1.26,
+   "band": "mostly",
+   "score": 0.796,
+   "coinsOnly": {
+    "justSol": 0.5779,
+    "effectiveBets": 1.46,
+    "band": "partly",
+    "score": 0.3331,
+    "beta30": 0.847
+   }
+  },
+  {
+   "wallet": "AhxzRPdizP8Dg52aJHrczQphEcsPv36QocHujrcPtarU",
+   "topHolderOf": [
+    "PIPPIN"
+   ],
+   "total": 2146980,
+   "coinsUsd": 413880,
+   "solDirectUsd": 1733100,
+   "coins": 10,
+   "memecoins": 9,
+   "positions": 11,
+   "top": [
+    "pippin",
+    "MOODENG",
+    "Fartcoin"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.9637,
+   "effectiveBets": 1.27,
+   "band": "mostly",
+   "score": 0.8332,
+   "coinsOnly": {
+    "justSol": 0.4799,
+    "effectiveBets": 1.55,
+    "band": "partly",
+    "score": 0.2761,
+    "beta30": 0.836
+   }
+  },
+  {
+   "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+   "topHolderOf": [
+    "ZEREBRO"
+   ],
+   "total": 2012397,
+   "coinsUsd": 780964,
+   "solDirectUsd": 1231433,
+   "coins": 10,
+   "memecoins": 4,
+   "positions": 11,
+   "top": [
+    "Fartcoin",
+    "WETH",
+    "TRUMP"
+   ],
+   "coverage": 0.825,
+   "windowDays": 90,
+   "justSol": 0.9464,
+   "effectiveBets": 1.36,
+   "band": "mostly",
+   "score": 0.7644,
+   "coinsOnly": {
+    "justSol": 0.73,
+    "effectiveBets": 1.66,
+    "band": "mostly",
+    "score": 0.4582,
+    "beta30": 0.943
+   }
+  },
+  {
+   "wallet": "EuzbaUsiFPeJhwUuvRSUcSTKCpfXkGa7xAUx37Q7azKR",
+   "topHolderOf": [
+    "BIRB"
+   ],
+   "total": 1741581,
+   "coinsUsd": 1290065,
+   "solDirectUsd": 451516,
+   "coins": 10,
+   "memecoins": 1,
+   "positions": 11,
+   "top": [
+    "NVDAx",
+    "SPCXx",
+    "COINx"
+   ],
+   "coverage": 0.701,
+   "windowDays": 90,
+   "justSol": 0.7355,
+   "effectiveBets": 2.42,
+   "band": "mostly",
+   "score": 0.3879,
+   "coinsOnly": {
+    "justSol": 0.5376,
+    "effectiveBets": 2.74,
+    "band": "partly",
+    "score": 0.2499,
+    "beta30": 0.682
+   }
+  },
+  {
+   "wallet": "8ehGYfcsjD24MGSP9rnZsdYHDga3eS4Xw4phBdB5rdFw",
+   "topHolderOf": [
+    "ACT"
+   ],
+   "total": 1733992,
+   "coinsUsd": 298748,
+   "solDirectUsd": 1435243,
+   "coins": 10,
+   "memecoins": 7,
+   "positions": 11,
+   "top": [
+    "PENGU",
+    "PUMP",
+    "RENDER"
+   ],
+   "coverage": 0.998,
+   "windowDays": 90,
+   "justSol": 0.9841,
+   "effectiveBets": 1.18,
+   "band": "mostly",
+   "score": 0.8784,
+   "coinsOnly": {
+    "justSol": 0.6692,
+    "effectiveBets": 1.56,
+    "band": "mostly",
+    "score": 0.3798,
+    "beta30": 0.938
+   }
+  },
+  {
+   "wallet": "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA",
+   "topHolderOf": [
+    "BAN",
+    "ZEREBRO",
+    "ACT",
+    "PIPPIN",
+    "CHILLGUY"
+   ],
+   "total": 1670637,
+   "coinsUsd": 1189069,
+   "solDirectUsd": 481568,
+   "coins": 9,
+   "memecoins": 0,
+   "positions": 10,
+   "top": [
+    "WETH",
+    "SPCX",
+    "MU"
+   ],
+   "coverage": 0.533,
+   "windowDays": 90,
+   "justSol": 0.856,
+   "effectiveBets": 1.84,
+   "band": "mostly",
+   "score": 0.5976,
+   "coinsOnly": {
+    "justSol": 0.6797,
+    "effectiveBets": 2.15,
+    "band": "mostly",
+    "score": 0.4137,
+    "beta30": 0.607
+   }
+  },
+  {
+   "wallet": "Da6stGVT84XeipdZ9hc7hWWF3fFGvY4hqHNnUqAPgX4n",
+   "topHolderOf": [
+    "WEN"
+   ],
+   "total": 1542949,
+   "coinsUsd": 66756,
+   "solDirectUsd": 1476193,
+   "coins": 8,
+   "memecoins": 4,
+   "positions": 9,
+   "top": [
+    "WEN",
+    "$WIF",
+    "POPCAT"
+   ],
+   "coverage": 0.988,
+   "windowDays": 90,
+   "justSol": 0.9968,
+   "effectiveBets": 1.09,
+   "band": "mostly",
+   "score": 0.9246,
+   "coinsOnly": {
+    "justSol": 0.3474,
+    "effectiveBets": 1.51,
+    "band": "barely",
+    "score": 0.0903,
+    "beta30": 0.895
+   }
+  },
+  {
+   "wallet": "GdNFzHq2sGEhxuKQMLtxqQb2ZRmHzy9ZcFhvBNGvxXai",
+   "topHolderOf": [
+    "BOME"
+   ],
+   "total": 1395527,
+   "coinsUsd": 190656,
+   "solDirectUsd": 1204871,
+   "coins": 3,
+   "memecoins": 3,
+   "positions": 4,
+   "top": [
+    "BOME",
+    "$WIF",
+    "Pnut"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.9822,
+   "effectiveBets": 1.13,
+   "band": "mostly",
+   "score": 0.8702,
+   "coinsOnly": {
+    "justSol": 0.5219,
+    "effectiveBets": 1.2,
+    "band": "partly",
+    "score": 0.2927,
+    "beta30": 0.952
+   }
+  },
+  {
+   "wallet": "2q2abAWuLqbT6YhQwWRgsSysQ6ZfSGgP5BUL3nRt2SCZ",
+   "topHolderOf": [
+    "GIGA"
+   ],
+   "total": 1089897,
+   "coinsUsd": 1071580,
+   "solDirectUsd": 18316,
+   "coins": 9,
+   "memecoins": 3,
+   "positions": 10,
+   "top": [
+    "ZEC",
+    "CARDS",
+    "GIGA"
+   ],
+   "coverage": 0.883,
+   "windowDays": 90,
+   "justSol": 0.6198,
+   "effectiveBets": 1.8,
+   "band": "partly",
+   "score": 0.2446,
+   "coinsOnly": {
+    "justSol": 0.6132,
+    "effectiveBets": 1.8,
+    "band": "partly",
+    "score": 0.2379,
+    "beta30": 1.199
+   }
+  },
+  {
+   "wallet": "4UP7t9p3HEd9gfF9gFKkGa1ZvLXFS2naHgnxB4fwpLfS",
+   "topHolderOf": [
+    "BOME",
+    "PNUT"
+   ],
+   "total": 1009747,
+   "coinsUsd": 1009434,
+   "solDirectUsd": 313,
+   "coins": 8,
+   "memecoins": 2,
+   "positions": 9,
+   "top": [
+    "PUMP",
+    "PENGU",
+    "TRUMP"
+   ],
+   "coverage": 0.483,
+   "windowDays": 90,
+   "justSol": 0.664,
+   "effectiveBets": 1.84,
+   "band": "mostly",
+   "score": 0.4109,
+   "coinsOnly": {
+    "justSol": 0.6639,
+    "effectiveBets": 1.84,
+    "band": "mostly",
+    "score": 0.4108,
+    "beta30": 1
+   }
+  },
+  {
+   "wallet": "2YxQCXt9spMwoQZiwFLwdjHtscVvXi4nmxCkQCD6Rvgg",
+   "topHolderOf": [
+    "PNUT",
+    "ACT",
+    "GOAT",
+    "VINE"
+   ],
+   "total": 1004745,
+   "coinsUsd": 1004437,
+   "solDirectUsd": 307,
+   "coins": 9,
+   "memecoins": 5,
+   "positions": 10,
+   "top": [
+    "PUMP",
+    "PENGU",
+    "TRUMP"
+   ],
+   "coverage": 0.567,
+   "windowDays": 90,
+   "justSol": 0.6113,
+   "effectiveBets": 2.11,
+   "band": "mostly",
+   "score": 0.4115,
+   "coinsOnly": {
+    "justSol": 0.6111,
+    "effectiveBets": 2.11,
+    "band": "mostly",
+    "score": 0.4114,
+    "beta30": 1.022
+   }
+  },
+  {
+   "wallet": "9E4fv9BsJ2BwkNBXDeUgpJYtrYPheMQWYFcxGYxDFshX",
+   "topHolderOf": [
+    "MELANIA"
+   ],
+   "total": 903648,
+   "coinsUsd": 671286,
+   "solDirectUsd": 232362,
+   "coins": 10,
+   "memecoins": 3,
+   "positions": 11,
+   "top": [
+    "MELANIA",
+    "HNT",
+    "JUP"
+   ],
+   "coverage": 0.66,
+   "windowDays": 90,
+   "justSol": 0.7953,
+   "effectiveBets": 1.76,
+   "band": "mostly",
+   "score": 0.5348,
+   "coinsOnly": {
+    "justSol": 0.6883,
+    "effectiveBets": 1.86,
+    "band": "mostly",
+    "score": 0.4078,
+    "beta30": 0.966
+   }
+  },
+  {
+   "wallet": "EDWB9BSzCJ5TNn3JJW2zkKxvGRmwkEDYxnHGgsFNe3cA",
+   "topHolderOf": [
+    "ZEREBRO"
+   ],
+   "total": 850149,
+   "coinsUsd": 366524,
+   "solDirectUsd": 483624,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "ZEREBRO",
+    "PUMP",
+    "NVDAx"
+   ],
+   "coverage": 0.864,
+   "windowDays": 90,
+   "justSol": 0.8652,
+   "effectiveBets": 1.68,
+   "band": "mostly",
+   "score": 0.6478,
+   "coinsOnly": {
+    "justSol": 0.4971,
+    "effectiveBets": 2,
+    "band": "partly",
+    "score": 0.2807,
+    "beta30": 0.779
+   }
+  },
+  {
+   "wallet": "A9PzVmoBvTMLSh8VcaPQfYc3qwH63pmLuMxRmWraqGYk",
+   "topHolderOf": [
+    "ACT"
+   ],
+   "total": 821053,
+   "coinsUsd": 658459,
+   "solDirectUsd": 162594,
+   "coins": 9,
+   "memecoins": 1,
+   "positions": 10,
+   "top": [
+    "WETH",
+    "ZEC",
+    "HYPE"
+   ],
+   "coverage": 0.589,
+   "windowDays": 90,
+   "justSol": 0.8604,
+   "effectiveBets": 1.64,
+   "band": "mostly",
+   "score": 0.6077,
+   "coinsOnly": {
+    "justSol": 0.7957,
+    "effectiveBets": 1.74,
+    "band": "mostly",
+    "score": 0.5236,
+    "beta30": 0.982
+   }
+  },
+  {
+   "wallet": "6or2yeTiXmWJatZ7912wqiZ8pDZTeGYEiVX3PQz1y2Vt",
+   "topHolderOf": [
+    "BAN",
+    "CHILLGUY"
+   ],
+   "total": 731083,
+   "coinsUsd": 731062,
+   "solDirectUsd": 21,
+   "coins": 8,
+   "memecoins": 5,
+   "positions": 9,
+   "top": [
+    "CHILLGUY",
+    "arc",
+    "Ban"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.4986,
+   "effectiveBets": 2,
+   "band": "partly",
+   "score": 0.2836,
+   "coinsOnly": {
+    "justSol": 0.4986,
+    "effectiveBets": 2,
+    "band": "partly",
+    "score": 0.2836,
+    "beta30": 0.916
+   }
+  },
+  {
+   "wallet": "m7VmSjdSN6isudY6PVRa7GuZbG8rPBpB2X2DGHR5awz",
+   "topHolderOf": [
+    "PIPPIN"
+   ],
+   "total": 706197,
+   "coinsUsd": 702622,
+   "solDirectUsd": 3575,
+   "coins": 9,
+   "memecoins": 1,
+   "positions": 10,
+   "top": [
+    "MU",
+    "CRCLx",
+    "ZEC"
+   ],
+   "coverage": 0.733,
+   "windowDays": 90,
+   "justSol": 0.0314,
+   "effectiveBets": 1.42,
+   "band": "none",
+   "score": -0.4013,
+   "coinsOnly": {
+    "justSol": 0.0311,
+    "effectiveBets": 1.42,
+    "band": "none",
+    "score": -0.4064,
+    "beta30": 0.755
+   }
+  },
+  {
+   "wallet": "6Zq16itpPorQsaZiQAUbwoHyifQQeW1oA76h3UfqrVtw",
+   "topHolderOf": [
+    "USELESS",
+    "TROLL",
+    "ANSEM"
+   ],
+   "total": 655841,
+   "coinsUsd": 655096,
+   "solDirectUsd": 746,
+   "coins": 3,
+   "memecoins": 3,
+   "positions": 4,
+   "top": [
+    "USELESS",
+    "ANSEM",
+    "TROLL"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.4886,
+   "effectiveBets": 1.47,
+   "band": "partly",
+   "score": 0.2291,
+   "coinsOnly": {
+    "justSol": 0.4882,
+    "effectiveBets": 1.47,
+    "band": "partly",
+    "score": 0.2287,
+    "beta30": 1.237
+   }
+  },
+  {
+   "wallet": "3kVEnHFmvcuSm6K8U4MyvhNGAt23xrHsUU38JPnCp6ic",
+   "topHolderOf": [
+    "BAN",
+    "MELANIA"
+   ],
+   "total": 641230,
+   "coinsUsd": 309574,
+   "solDirectUsd": 331656,
+   "coins": 9,
+   "memecoins": 6,
+   "positions": 10,
+   "top": [
+    "TRUMP",
+    "RENDER",
+    "Ban"
+   ],
+   "coverage": 0.618,
+   "windowDays": 90,
+   "justSol": 0.8899,
+   "effectiveBets": 1.51,
+   "band": "mostly",
+   "score": 0.6713,
+   "coinsOnly": {
+    "justSol": 0.6564,
+    "effectiveBets": 1.73,
+    "band": "mostly",
+    "score": 0.4076,
+    "beta30": 0.917
+   }
+  },
+  {
+   "wallet": "2Yrkybr6WoKGhPZAGJtjd4uJfrpG8BGoYGWdmT6NcSKN",
+   "topHolderOf": [
+    "BAN",
+    "CHILLGUY"
+   ],
+   "total": 556277,
+   "coinsUsd": 552344,
+   "solDirectUsd": 3932,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "GRASS",
+    "RENDER",
+    "Bonk"
+   ],
+   "coverage": 0.733,
+   "windowDays": 90,
+   "justSol": 0.6177,
+   "effectiveBets": 1.7,
+   "band": "mostly",
+   "score": 0.3836,
+   "coinsOnly": {
+    "justSol": 0.6144,
+    "effectiveBets": 1.7,
+    "band": "mostly",
+    "score": 0.3803,
+    "beta30": 0.94
+   }
+  },
+  {
+   "wallet": "GVWeq5RBprqBDt9Enfjjv6tZWemeyyzch4GmXAuQqLwa",
+   "topHolderOf": [
+    "ZEREBRO",
+    "BIRB"
+   ],
+   "total": 520492,
+   "coinsUsd": 520205,
+   "solDirectUsd": 287,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "PENGU",
+    "TRUMP",
+    "ZEREBRO"
+   ],
+   "coverage": 0.893,
+   "windowDays": 90,
+   "justSol": 0.5539,
+   "effectiveBets": 2.5,
+   "band": "partly",
+   "score": 0.3041,
+   "coinsOnly": {
+    "justSol": 0.5536,
+    "effectiveBets": 2.5,
+    "band": "partly",
+    "score": 0.3039,
+    "beta30": 0.909
+   }
+  },
+  {
+   "wallet": "AgnaNYcNXDL5Kzjptxb4tLF4NRs1GunRh2SdVCdLST3T",
+   "topHolderOf": [
+    "BAN",
+    "MELANIA",
+    "ZEREBRO",
+    "PIPPIN",
+    "WEN"
+   ],
+   "total": 503724,
+   "coinsUsd": 429005,
+   "solDirectUsd": 74719,
+   "coins": 8,
+   "memecoins": 6,
+   "positions": 9,
+   "top": [
+    "TRUMP",
+    "ZEREBRO",
+    "RAY"
+   ],
+   "coverage": 0.489,
+   "windowDays": 90,
+   "justSol": 0.6308,
+   "effectiveBets": 2.02,
+   "band": "mostly",
+   "score": 0.3746,
+   "coinsOnly": {
+    "justSol": 0.5502,
+    "effectiveBets": 2.06,
+    "band": "partly",
+    "score": 0.3046,
+    "beta30": 0.905
+   }
+  },
+  {
+   "wallet": "EbBeSFysTwouYBEjfgnTHzNyEhbsWGFgfbwQN2bxJfAc",
+   "topHolderOf": [
+    "BAN"
+   ],
+   "total": 439977,
+   "coinsUsd": 400257,
+   "solDirectUsd": 39720,
+   "coins": 10,
+   "memecoins": 6,
+   "positions": 11,
+   "top": [
+    "PENGU",
+    "RENDER",
+    "GRASS"
+   ],
+   "coverage": 0.961,
+   "windowDays": 90,
+   "justSol": 0.6976,
+   "effectiveBets": 1.6,
+   "band": "mostly",
+   "score": 0.4288,
+   "coinsOnly": {
+    "justSol": 0.6576,
+    "effectiveBets": 1.6,
+    "band": "mostly",
+    "score": 0.3868,
+    "beta30": 0.918
+   }
+  },
+  {
+   "wallet": "9FMUjZHCJEeoz1Au9RB7RsgCEeaDfQ164TToKfixCSHi",
+   "topHolderOf": [
+    "ZEREBRO",
+    "PIPPIN"
+   ],
+   "total": 418709,
+   "coinsUsd": 390541,
+   "solDirectUsd": 28168,
+   "coins": 10,
+   "memecoins": 2,
+   "positions": 11,
+   "top": [
+    "ZEREBRO",
+    "arc",
+    "jellyjelly"
+   ],
+   "coverage": 0.65,
+   "windowDays": 90,
+   "justSol": 0.5665,
+   "effectiveBets": 2.84,
+   "band": "partly",
+   "score": 0.309,
+   "coinsOnly": {
+    "justSol": 0.5228,
+    "effectiveBets": 2.9,
+    "band": "partly",
+    "score": 0.2746,
+    "beta30": 0.76
+   }
+  },
+  {
+   "wallet": "7xnoXDB7RjVaAwTZsFGUPTQ5t2JAq7MKNoVVu9jeCduT",
+   "topHolderOf": [
+    "POPCAT"
+   ],
+   "total": 345646,
+   "coinsUsd": 266015,
+   "solDirectUsd": 79631,
+   "coins": 3,
+   "memecoins": 3,
+   "positions": 4,
+   "top": [
+    "POPCAT",
+    "Pnut",
+    "Fartcoin"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.6855,
+   "effectiveBets": 1.13,
+   "band": "mostly",
+   "score": 0.4271,
+   "coinsOnly": {
+    "justSol": 0.5735,
+    "effectiveBets": 1.06,
+    "band": "partly",
+    "score": 0.3251,
+    "beta30": 1.025
+   }
+  },
+  {
+   "wallet": "AfLprr5k5DDFPJC1UzPnVMHbCC97AqxLYGQCjBkgdsAJ",
+   "topHolderOf": [
+    "BAN",
+    "PIPPIN",
+    "CHILLGUY"
+   ],
+   "total": 324660,
+   "coinsUsd": 324392,
+   "solDirectUsd": 268,
+   "coins": 9,
+   "memecoins": 2,
+   "positions": 10,
+   "top": [
+    "MU",
+    "jellyjelly",
+    "AVGOx"
+   ],
+   "coverage": 0.462,
+   "windowDays": 90,
+   "justSol": 0.5761,
+   "effectiveBets": 3.18,
+   "band": "partly",
+   "score": 0.3379,
+   "coinsOnly": {
+    "justSol": 0.5756,
+    "effectiveBets": 3.18,
+    "band": "partly",
+    "score": 0.3373,
+    "beta30": 0.684
+   }
+  },
+  {
+   "wallet": "Dqv64PUD7tjhaHoo8GhuBKij9xutc3Z6SaJNfFZE4trw",
+   "topHolderOf": [
+    "GIGA"
+   ],
+   "total": 243029,
+   "coinsUsd": 243015,
+   "solDirectUsd": 14,
+   "coins": 9,
+   "memecoins": 2,
+   "positions": 10,
+   "top": [
+    "ZEC",
+    "GIGA",
+    "CARDS"
+   ],
+   "coverage": 0.907,
+   "windowDays": 66,
+   "justSol": 0.6745,
+   "effectiveBets": 2.19,
+   "band": "partly",
+   "score": 0.2752,
+   "coinsOnly": {
+    "justSol": 0.6745,
+    "effectiveBets": 2.19,
+    "band": "partly",
+    "score": 0.2752,
+    "beta30": 1.023
+   }
+  },
+  {
+   "wallet": "J9pm7akNvEz2VkBaLECk5J8hSj3tnrMrPDLHq9zcHDuN",
+   "topHolderOf": [
+    "CHILLGUY"
+   ],
+   "total": 222070,
+   "coinsUsd": 209702,
+   "solDirectUsd": 12368,
+   "coins": 10,
+   "memecoins": 5,
+   "positions": 11,
+   "top": [
+    "CHILLGUY",
+    "PENGU",
+    "JTO"
+   ],
+   "coverage": 0.887,
+   "windowDays": 90,
+   "justSol": 0.6932,
+   "effectiveBets": 1.67,
+   "band": "mostly",
+   "score": 0.4657,
+   "coinsOnly": {
+    "justSol": 0.669,
+    "effectiveBets": 1.68,
+    "band": "mostly",
+    "score": 0.4402,
+    "beta30": 0.941
+   }
+  },
+  {
+   "wallet": "C3Rbp6t4H6TNQ3hxQnQGu5WPHmeRcE87Rve66WZNDDw",
+   "topHolderOf": [
+    "VINE"
+   ],
+   "total": 218493,
+   "coinsUsd": 218489,
+   "solDirectUsd": 5,
+   "coins": 9,
+   "memecoins": 6,
+   "positions": 10,
+   "top": [
+    "arc",
+    "PYTH",
+    "VINE"
+   ],
+   "coverage": 0.754,
+   "windowDays": 90,
+   "justSol": 0.5171,
+   "effectiveBets": 2.59,
+   "band": "partly",
+   "score": 0.326,
+   "coinsOnly": {
+    "justSol": 0.5171,
+    "effectiveBets": 2.59,
+    "band": "partly",
+    "score": 0.326,
+    "beta30": 0.99
+   }
+  },
+  {
+   "wallet": "3XNr6pksZXYUrhbeBq1WSUK5g1utpF86RYFkhjFc89np",
+   "topHolderOf": [
+    "NEET"
+   ],
+   "total": 183037,
+   "coinsUsd": 156047,
+   "solDirectUsd": 26990,
+   "coins": 7,
+   "memecoins": 4,
+   "positions": 8,
+   "top": [
+    "neet",
+    "TROLL",
+    "HYPE"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.3856,
+   "effectiveBets": 1.38,
+   "band": "partly",
+   "score": 0.2361,
+   "coinsOnly": {
+    "justSol": 0.3291,
+    "effectiveBets": 1.33,
+    "band": "partly",
+    "score": 0.2016,
+    "beta30": 1.27
+   }
+  },
+  {
+   "wallet": "7LeRjqMKY33MHshugaA49Ys1i2ssHBsux82XVQxnaGTj",
+   "topHolderOf": [
+    "NEET"
+   ],
+   "total": 154317,
+   "coinsUsd": 144427,
+   "solDirectUsd": 9890,
+   "coins": 7,
+   "memecoins": 3,
+   "positions": 8,
+   "top": [
+    "neet",
+    "CATE",
+    "ANSEM"
+   ],
+   "coverage": 1,
+   "windowDays": 68,
+   "justSol": 0.5342,
+   "effectiveBets": 1.62,
+   "band": "partly",
+   "score": 0.2824,
+   "coinsOnly": {
+    "justSol": 0.5121,
+    "effectiveBets": 1.61,
+    "band": "partly",
+    "score": 0.2563,
+    "beta30": 1.29
+   }
+  },
+  {
+   "wallet": "BTjQBa5utUgVgvuE4Wkdaj7hSmNeWPzFzdbB9SULmqAW",
+   "topHolderOf": [
+    "WEN"
+   ],
+   "total": 136444,
+   "coinsUsd": 136438,
+   "solDirectUsd": 6,
+   "coins": 6,
+   "memecoins": 3,
+   "positions": 7,
+   "top": [
+    "RENDER",
+    "PUMP",
+    "WEN"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.5954,
+   "effectiveBets": 1.42,
+   "band": "partly",
+   "score": 0.2724,
+   "coinsOnly": {
+    "justSol": 0.5954,
+    "effectiveBets": 1.42,
+    "band": "partly",
+    "score": 0.2724,
+    "beta30": 0.897
+   }
+  },
+  {
+   "wallet": "2guiik4X5ixgRFjzoXjjsbfAEmja1uRHddSptjLMhjLw",
+   "topHolderOf": [
+    "MELANIA"
+   ],
+   "total": 131906,
+   "coinsUsd": 131906,
+   "solDirectUsd": 1,
+   "coins": 5,
+   "memecoins": 3,
+   "positions": 5,
+   "top": [
+    "W",
+    "MELANIA",
+    "RENDER"
+   ],
+   "coverage": 0.833,
+   "windowDays": 90,
+   "justSol": 0.4335,
+   "effectiveBets": 1.59,
+   "band": "partly",
+   "score": 0.2402,
+   "coinsOnly": {
+    "justSol": 0.4335,
+    "effectiveBets": 1.59,
+    "band": "partly",
+    "score": 0.2402,
+    "beta30": 0.908
+   }
+  },
+  {
+   "wallet": "Dr5oMBL2wpxPUCcEmCKdXPhioAWNRWYBv8Vyx6LRU1w7",
+   "topHolderOf": [
+    "ZCAT"
+   ],
+   "total": 124670,
+   "coinsUsd": 124335,
+   "solDirectUsd": 335,
+   "coins": 7,
+   "memecoins": 3,
+   "positions": 8,
+   "top": [
+    "ZCAT",
+    "ANSEM",
+    "neet"
+   ],
+   "coverage": 0.852,
+   "windowDays": 90,
+   "justSol": 0.3322,
+   "effectiveBets": 1.79,
+   "band": "barely",
+   "score": 0.1923,
+   "coinsOnly": {
+    "justSol": 0.3316,
+    "effectiveBets": 1.79,
+    "band": "barely",
+    "score": 0.1918,
+    "beta30": 1.983
+   }
+  },
+  {
+   "wallet": "H88HBTfeVZ9onPUpgJzsrCQrSnHsj2AHXSk24QRqtZe8",
+   "topHolderOf": [
+    "NEET"
+   ],
+   "total": 98133,
+   "coinsUsd": 98018,
+   "solDirectUsd": 116,
+   "coins": 4,
+   "memecoins": 3,
+   "positions": 5,
+   "top": [
+    "neet",
+    "House",
+    "$WIF"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.2405,
+   "effectiveBets": 1.02,
+   "band": "barely",
+   "score": 0.1464,
+   "coinsOnly": {
+    "justSol": 0.2402,
+    "effectiveBets": 1.02,
+    "band": "barely",
+    "score": 0.1462,
+    "beta30": 1.319
+   }
+  },
+  {
+   "wallet": "6y2XVzTJhZJ1kaxMWwcdvbQq3mFnGtaDmQdY6aD4YmW4",
+   "topHolderOf": [
+    "AURA"
+   ],
+   "total": 56266,
+   "coinsUsd": 55672,
+   "solDirectUsd": 593,
+   "coins": 4,
+   "memecoins": 4,
+   "positions": 5,
+   "top": [
+    "aura",
+    "TROLL",
+    "USELESS"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.5828,
+   "effectiveBets": 1.8,
+   "band": "mostly",
+   "score": 0.3691,
+   "coinsOnly": {
+    "justSol": 0.5784,
+    "effectiveBets": 1.8,
+    "band": "mostly",
+    "score": 0.3663,
+    "beta30": 1.161
+   }
+  },
+  {
+   "wallet": "GRWqbdwRLEyUKJKJfvfYUjxQDcaowTLu3ASBXznB4VKd",
+   "topHolderOf": [
+    "WEN"
+   ],
+   "total": 54719,
+   "coinsUsd": 54719,
+   "solDirectUsd": 0,
+   "coins": 3,
+   "memecoins": 3,
+   "positions": 3,
+   "top": [
+    "WEN",
+    "TRUMP",
+    "MELANIA"
+   ],
+   "coverage": 0.971,
+   "windowDays": 90,
+   "justSol": 0.2061,
+   "effectiveBets": 1.32,
+   "band": "none",
+   "score": 0.0488,
+   "coinsOnly": {
+    "justSol": 0.2061,
+    "effectiveBets": 1.32,
+    "band": "none",
+    "score": 0.0488,
+    "beta30": 0.89
+   }
+  },
+  {
+   "wallet": "CcMZGZdC3Cxsk3SDwzJtSuQ8cev5bVBk8SR8zj82RG2t",
+   "topHolderOf": [
+    "AURA"
+   ],
+   "total": 40165,
+   "coinsUsd": 40130,
+   "solDirectUsd": 34,
+   "coins": 5,
+   "memecoins": 4,
+   "positions": 6,
+   "top": [
+    "POPCAT",
+    "aura",
+    "Fartcoin"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.5363,
+   "effectiveBets": 1.43,
+   "band": "mostly",
+   "score": 0.3702,
+   "coinsOnly": {
+    "justSol": 0.5359,
+    "effectiveBets": 1.43,
+    "band": "mostly",
+    "score": 0.3699,
+    "beta30": 1.087
+   }
+  },
+  {
+   "wallet": "9K2hYKANAxrFUWcGvqjd1vwdreVAJC7rCB2whzBsmKoX",
+   "topHolderOf": [
+    "WEN"
+   ],
+   "total": 33322,
+   "coinsUsd": 33307,
+   "solDirectUsd": 15,
+   "coins": 6,
+   "memecoins": 5,
+   "positions": 7,
+   "top": [
+    "WEN",
+    "SKR",
+    "Bonk"
+   ],
+   "coverage": 0.942,
+   "windowDays": 90,
+   "justSol": 0.1471,
+   "effectiveBets": 1.04,
+   "band": "none",
+   "score": 0.0279,
+   "coinsOnly": {
+    "justSol": 0.147,
+    "effectiveBets": 1.04,
+    "band": "none",
+    "score": 0.0279,
+    "beta30": 0.876
+   }
+  },
+  {
+   "wallet": "37ogEKCysXh5pviGXPm2UmKK1nxkczqg3BrCe3c83LCA",
+   "topHolderOf": [
+    "BERT"
+   ],
+   "total": 32729,
+   "coinsUsd": 31377,
+   "solDirectUsd": 1352,
+   "coins": 8,
+   "memecoins": 4,
+   "positions": 9,
+   "top": [
+    "Bert",
+    "Pnut",
+    "GIGA"
+   ],
+   "coverage": 0.993,
+   "windowDays": 90,
+   "justSol": 0.4143,
+   "effectiveBets": 1.11,
+   "band": "barely",
+   "score": 0.1339,
+   "coinsOnly": {
+    "justSol": 0.3937,
+    "effectiveBets": 1.09,
+    "band": "barely",
+    "score": 0.1224,
+    "beta30": 0.907
+   }
+  },
+  {
+   "wallet": "DkXApWvF669mtsvLvYs3ycrjDfEn7XZQ6xTnkXdsi83X",
+   "topHolderOf": [
+    "AURA"
+   ],
+   "total": 30747,
+   "coinsUsd": 30747,
+   "solDirectUsd": 0,
+   "coins": 3,
+   "memecoins": 3,
+   "positions": 3,
+   "top": [
+    "aura",
+    "$WIF",
+    "GIGA"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.4274,
+   "effectiveBets": 1.44,
+   "band": "partly",
+   "score": 0.287,
+   "coinsOnly": {
+    "justSol": 0.4274,
+    "effectiveBets": 1.44,
+    "band": "partly",
+    "score": 0.287,
+    "beta30": 1.014
+   }
+  },
+  {
+   "wallet": "GDsjAXZFJMfVoyLYXsy8vkHhtFdJuhRLwddKRPCtvWgk",
+   "topHolderOf": [
+    "AURA"
+   ],
+   "total": 29107,
+   "coinsUsd": 29096,
+   "solDirectUsd": 11,
+   "coins": 5,
+   "memecoins": 4,
+   "positions": 6,
+   "top": [
+    "aura",
+    "TROLL",
+    "ANSEM"
+   ],
+   "coverage": 0.909,
+   "windowDays": 90,
+   "justSol": 0.3622,
+   "effectiveBets": 1.46,
+   "band": "partly",
+   "score": 0.2193,
+   "coinsOnly": {
+    "justSol": 0.362,
+    "effectiveBets": 1.46,
+    "band": "partly",
+    "score": 0.2192,
+    "beta30": 1.227
+   }
+  },
+  {
+   "wallet": "BZ8PwVny2xgrPmBFs2r44tXszcwsWeBS6SnTSsGCLKpg",
+   "topHolderOf": [
+    "AURA"
+   ],
+   "total": 16479,
+   "coinsUsd": 13545,
+   "solDirectUsd": 2934,
+   "coins": 5,
+   "memecoins": 4,
+   "positions": 6,
+   "top": [
+    "aura",
+    "TROLL",
+    "ZCAT"
+   ],
+   "coverage": 1,
+   "windowDays": 90,
+   "justSol": 0.3652,
+   "effectiveBets": 1.19,
+   "band": "partly",
+   "score": 0.2218,
+   "coinsOnly": {
+    "justSol": 0.2813,
+    "effectiveBets": 1.1,
+    "band": "barely",
+    "score": 0.1626,
+    "beta30": 1.167
+   }
+  }
+ ]
+}
