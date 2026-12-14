@@ -74,6 +74,7 @@ const MIN_COVERAGE = 0.3;
 function bandStats(key) { return PROOF?.bands?.find((b) => b.key === key); }
 
 function render(r, ex) {
+  window.JustSolResult = r;
   $('#status').hidden = true;
   const el = $('#result');
   el.hidden = false;

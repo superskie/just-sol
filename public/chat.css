@@ -1,0 +1,23 @@
+.chat-fab{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;border:2px solid #fff3;background:#14101f;box-shadow:0 6px 24px #0008;cursor:pointer;z-index:60;padding:6px;display:grid;place-items:center}
+.chat-fab img{width:44px;height:44px;object-fit:contain}
+.chat-panel{position:fixed;right:18px;bottom:88px;width:min(360px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));background:#14101f;color:#eee;border:1px solid #fff2;border-radius:16px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;z-index:60;font:14px/1.45 system-ui,sans-serif}
+.chat-panel[hidden]{display:none}
+.chat-head{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-bottom:1px solid #fff1}
+.chat-sub{font-size:11px;opacity:.6;flex:1}
+.chat-x{background:none;border:0;color:#eee;font-size:22px;cursor:pointer;line-height:1}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:85%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.chat-msg.bot{background:#ffffff12;align-self:flex-start}
+.chat-msg.me{background:#9945ff;color:#fff;align-self:flex-end}
+.chat-msg.err{background:#ff4d4d22;color:#ffb3b3;align-self:flex-start}
+.chat-msg.wait{opacity:.6}
+.chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid #fff1}
+.chat-form input{flex:1;min-width:0;background:#0006;border:1px solid #fff2;color:#eee;border-radius:10px;padding:9px 10px;font:inherit}
+.chat-form button{background:#14f195;color:#000;border:0;border-radius:10px;padding:0 14px;font-weight:600;cursor:pointer}
+.chat-form button:disabled{opacity:.5}
+.chat-panel button,.chat-panel input,.chat-fab{box-shadow:none;text-shadow:none;transform:none;margin:0;min-height:0;font-family:system-ui,sans-serif}
+.chat-panel .chat-x{all:unset;cursor:pointer;color:#eee;font-size:22px;line-height:1;padding:0 4px}
+.chat-panel .chat-x::before,.chat-panel .chat-x::after,.chat-panel .chat-form button::before,.chat-panel .chat-form button::after{content:none;display:none}
+.chat-panel .chat-form input{background:#000;color:#eee;border:1px solid #fff3;height:38px;box-sizing:border-box}
+.chat-panel .chat-form input::placeholder{color:#999}
+.chat-panel .chat-form button{height:38px;font-size:14px}
