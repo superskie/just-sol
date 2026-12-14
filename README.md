@@ -8,6 +8,8 @@ Most Solana memecoins have no perp, so holders who want less risk have one tool:
 
 Start with the "SOL plus Fartcoin" example: it shows the full flow, including the swap you can sign.
 
+Demo video: <link>
+
 Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proof](https://just-sol.pages.dev/proof) · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
 
 | Landing | Result |
@@ -45,16 +47,16 @@ Read these with their limits: the bags are random draws from 37 coins alive toda
 
 ## Run it locally
 
-Needs Node 20 or newer, no dependencies.
+The five example wallets and the whole Proof page run with no key and no `.env`: clone, `npm start`, click an example. Needs Node 20 or newer, no dependencies.
 
 ```bash
 git clone https://github.com/superskie/just-sol && cd just-sol
-cp .env.example .env          # then put your CoinGecko key in .env
-npm start                     # http://127.0.0.1:8788
+npm start                     # http://127.0.0.1:8788, examples and /proof work right away
 npm test                      # unit tests for the statistics and the analysis
+cp .env.example .env          # optional: put your CoinGecko key in .env to analyze any pasted wallet
 ```
 
-The example wallets on the landing page are precomputed snapshots (`public/data/examples/`), so they load without a key; "Re-run it live" and any pasted wallet call the API. To refresh the data files:
+The examples are precomputed snapshots (`public/data/examples/`); "Re-run it live" and any pasted wallet call the API and need the key. To refresh the data files:
 
 ```bash
 npm run study      # census + calibration -> public/data/census.json, public/data/proof.json (about 2 minutes)
@@ -101,7 +103,7 @@ The key stays on the server (Pages Function secret). Each result lists the CoinG
 
 ## Method and limits
 
-The [Proof page](https://just-sol.pages.dev/proof) has the census, the calibration table and the full method. In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed over the next 30 days, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 20%), and under 1% of wallets got worse. Memecoin-only wallets get less from the hedge (Partly 36%, Barely 27%, Hardly 19%), and few of them reach Mostly SOL. The random wallets share coins and overlapping windows, so they are far from independent tests. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
+The [Proof page](https://just-sol.pages.dev/proof) has the census, the calibration table, the real-wallet table and the full method; the method and limits are also in [docs/METHOD.md](docs/METHOD.md). In short: random wallets graded at a cutoff with only the data before it, then a SOL hedge sized on the 30 days before the cutoff held for 30 days. The bands order correctly (median volatility removed over the next 30 days, latest run: Mostly 55%, Partly 39%, Barely 28%, Hardly 20%), and under 1% of wallets got worse. Memecoin-only wallets get less from the hedge (Partly 36%, Barely 27%, Hardly 19%), and few of them reach Mostly SOL. The random wallets share coins and overlapping windows, so they are far from independent tests. Limits: survivorship (dead coins are missing, and no SOL hedge protects against a rug), one market regime, 4-hour candles on thin pools, today's weights. Not financial advice.
 
 Other data: SOL perp funding and the perp list from the Hyperliquid info API; swap quotes and transactions from the Jupiter API.
 
