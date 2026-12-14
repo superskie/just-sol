@@ -75,6 +75,9 @@ button.link, button.link:hover, button.link:active { background: none; padding: 
 
 .hero-copy { min-width: 0; }
 /* examples, inside the hero */
+.finding { margin: 16px 0 0 6px; max-width: 600px; font: 600 15px/1.45 var(--body); color: var(--ink); }
+.finding a { color: var(--ink); font-weight: 800; }
+.finding span { color: var(--ink2); font-size: 13px; white-space: nowrap; }
 .tryit { margin-top: 22px; max-width: 640px; }
 .tryit h2 { font: 800 12px/1 var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--ink2); margin: 0 0 10px 6px; }
 .examples > div { display: flex; flex-wrap: wrap; gap: 9px 8px; }
@@ -289,6 +292,8 @@ table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 .kpi:nth-child(2) { background: var(--pink-pale); } .kpi:nth-child(3) { background: var(--mint-hi); } .kpi:nth-child(4) { background: var(--sky-pale); }
 .kpi b { display: block; font: 700 46px/1 var(--display); letter-spacing: -0.03em; margin-bottom: 8px; }
 .kpi span { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+.found .kpi b { font-size: clamp(26px, 3.1vw, 38px); }
+.found h2 { margin-bottom: 14px; }
 .generated { font: 500 12px/1.5 var(--mono); color: var(--ink2); }
 
 /* ================= v5 motion layer =================

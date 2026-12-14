@@ -28,6 +28,13 @@
   <img class="mascot" src="/solly.webp" alt="Solly the dog holding a magnifier" width="300" height="300">
   </div>
 
+  <section class="sheet found rv">
+  <h2>What we found</h2>
+  <div id="found-kpis" class="kpis"></div>
+  <ul id="found-list"></ul>
+  <p class="muted" id="found-limits"></p>
+  </section>
+
   <section class="sheet rv">
   <h2><span class="num">1</span>Census: Solana memecoins against SOL</h2>
   <div id="census-kpis" class="kpis"></div>
@@ -90,6 +97,30 @@ document.querySelector('#census-note').textContent = `CoinGecko category "Solana
 document.querySelector('#census tbody').innerHTML = census.coins.map((c) => `<tr><td>${esc(c.sym)}</td><td>${usd(c.mcap)}</td><td>${c.perp ? 'yes' : 'no'}</td><td>${pct(c.r2)}</td><td>${c.beta.toFixed(2)}</td></tr>`).join('');
 const m = proof.method;
 document.querySelector('#cal-method').innerHTML = `${m.wallets} random wallets (${esc(m.walletShape)}) built from the ${m.coins} coins. Each was graded at a cutoff (${m.cutoffs.map(day).join(', ')}) using only the 90 days before it, with the same grade rule as the app. The coins differ a little: the universe is today's Solana memecoins by market cap (coins that died before today are missing), each needs the full 90 days before the cutoff (the app accepts 60), and the app also drops coins with thin pools or no recent trades, which the study cannot check for past dates. Then a SOL hedge sized on the 30 days before the cutoff was held for the next 30 days, and we measured how much of the wallet's volatility it actually removed.`;
+// "What we found": every count is computed here from the two raw files, so it cannot drift from the data.
+// Wallet counts come back from the stored shares (rounded to 3 decimals) times the band size.
+const n = (x) => x.toLocaleString('en-US');
+const cnt = (bands, k) => bands.reduce((a, b) => a + (b[k] == null ? 0 : Math.round(b[k] * b.wallets)), 0);
+const tot = (bands) => bands.reduce((a, b) => a + b.wallets, 0);
+const all = tot(proof.bands), worse = cnt(proof.bands, 'shareWorse');
+const floorBands = proof.bands.filter((b) => b.shareAtLeastBandMin != null);
+const C = census.coins, under = C.filter((c) => c.r2 < 0.5).length, lean = C.filter((c) => c.beta >= 0.75).length;
+const noPerp = C.filter((c) => !c.perp), weak = C.filter((c) => c.r2 < 0.1).length;
+document.querySelector('#found-kpis').innerHTML = [
+  [`${under} of ${C.length}`, 'memecoins: SOL explains under half of the coin\'s moves'],
+  [`${lean} of ${C.length}`, 'still move at least 0.75% for each 1% SOL move'],
+  [`${n(all - worse)} of ${n(all)}`, 'random bags got calmer with a SOL hedge over the next 30 days'],
+  [worse, 'got worse'],
+].map(([b, t]) => `<div class="kpi rv"><b>${b}</b><span>${t}</span></div>`).join('');
+const ns = proof.bandsNoSol || [];
+document.querySelector('#found-list').innerHTML = [
+  `<b>One memecoin is not SOL.</b> For ${under} of ${C.length} coins SOL explains under half of the 4-hour moves (median ${pct(s.medianR2)}); only ${weak} barely follow SOL at all (under 10%).`,
+  `<b>A bag of them is.</b> A SOL hedge sized on the 30 days before the cutoff lowered volatility over the next 30 days in ${n(all - worse)} of ${n(all)} random bags, by a median ${pct(proof.overall.medianRealized)}.`,
+  `<b>The grade holds up.</b> ${n(cnt(floorBands, 'shareAtLeastBandMin'))} of ${n(tot(floorBands))} bags graded above Hardly SOL got at least their grade's floor.`,
+  ns.length ? `<b>Without SOL in the bag it still works.</b> ${n(tot(ns) - cnt(ns, 'shareWorse'))} of ${n(tot(ns))} memecoin-only bags got calmer.` : '',
+  `<b>Selling is often the only other tool.</b> ${noPerp.length} of ${C.length} coins have no Hyperliquid perp, and only ${noPerp.filter((c) => c.r2 >= 0.5).length} of those ${noPerp.length} follows SOL for half its moves or more.`,
+].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
+document.querySelector('#found-limits').textContent = `The bags are random draws from ${m.coins} coins alive today, not real wallets; half of them also hold SOL and the cutoffs overlap, so this is far from ${n(all)} independent tests. "Calmer" means lower volatility, not higher return. The coin numbers are R\u00b2 (share of variance), the bag numbers are volatility removed: different units, do not compare them directly. Run of ${day(proof.generatedAt)}.`;
 const rowsHtml = (bands) => bands.map((b) => `<tr><td>${esc(b.label)}</td><td>${b.wallets}</td><td>${pct(b.medianRealized)}</td><td>${pct(b.p25Realized)}</td><td>${pct(b.shareWorse, 1)}</td></tr>`).join('');
 document.querySelector('#cal tbody').innerHTML = rowsHtml(proof.bands);
 if (proof.bandsNoSol) document.querySelector('#cal-nosol tbody').innerHTML = rowsHtml(proof.bandsNoSol);

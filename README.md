@@ -16,6 +16,16 @@ Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proo
 | **The move (Solana Action)** | **Proof: calibration** |
 | ![The move](docs/3-move.png) | ![Proof](docs/4-proof.png) |
 
+## What we found (12 Dec 2026 run)
+
+- **One memecoin is not SOL.** For **27 of 34** Solana memecoins, SOL explains under half of the coin's 4-hour moves (median 27%). Only 2 of 34 barely follow SOL at all (under 10%).
+- **But nearly all of them lean on it.** **31 of 34** move at least 0.75% for each 1% SOL move.
+- **A bag of them is SOL.** We hedged **1,200 random memecoin bags** (built from 37 coins) with SOL for 30 days the hedge had never seen: **1,197 got calmer, 3 got worse**. Median volatility removed: 34%.
+- **The grade holds up.** **993 of 1,134** bags graded above Hardly SOL got at least their grade's floor over those 30 days. Bags with no SOL of their own: 625 of 627 got calmer.
+- **Selling is often the only other tool.** **18 of 34** have no Hyperliquid perp.
+
+Read these with their limits: the bags are random draws from 37 coins alive today, not real wallets, half of them also hold SOL, and the three cutoffs overlap, so this is far from 1,200 independent tests. "Calmer" means lower volatility, not higher return. Every count is recomputed from the raw files on the [Proof page](https://just-sol.pages.dev/proof).
+
 ## What you get for a wallet
 
 - **Just SOL share**: the share of the wallet's 4-hour swings that SOL explains over the last 90 days.
