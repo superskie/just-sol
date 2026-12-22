@@ -8,8 +8,6 @@ Most Solana memecoins have no perp, so holders who want less risk have one tool:
 
 Start with the "SOL plus Fartcoin" example: it shows the full flow, including the swap you can sign.
 
-Demo video: <link>
-
 Live app: **https://just-sol.pages.dev** · Proof page: [just-sol.pages.dev/proof](https://just-sol.pages.dev/proof) · Track: Analytics, Data & Media (Long Tail hackathon, CoinGecko API x Superteam)
 
 | Landing | Result |
